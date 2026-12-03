@@ -1,0 +1,91 @@
+name: agent-sandbox
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        required: true
+      task:
+        required: true
+      worker:
+        required: true
+permissions:
+  contents: none
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TASK: ${{ inputs.task }}
+      WORKER: ${{ inputs.worker }}
+      JID: ${{ inputs.id }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: OpenCode headless (free zero-retention models)
+        run: |
+          set +e
+          npm install -g @opencode/cli > npm.log 2>&1
+          echo "npm_install_exit=$?"
+          opencode --version || true
+          mkdir -p work && cd work
+          for M in opencode/deepseek-v4.1-flash-free opencode/hy4-flash-free opencode/mimo-v2.6-flash-free; do
+            echo "=== trying $M ==="
+            timeout 300 opencode run --model "$M" "$TASK" > ../oc_out.txt 2> ../oc_err.txt
+            EC=$?
+            echo "model=$M exit=$EC"
+            if [ $EC -eq 0 ]; then echo "OC_OK=1" >> $GITHUB_ENV; echo "OC_MODEL=$M" >> $GITHUB_ENV; break; fi
+            head -c 300 ../oc_err.txt
+          done
+          if [ -z "$OC_OK" ]; then echo "OC_OK=0" >> $GITHUB_ENV; fi
+          cd ..
+          echo "=== OC FILES ==="; ls -la work/ | head -20
+          echo "=== OC STDOUT (head) ==="; head -c 2000 oc_out.txt
+          echo "=== OC STDERR (head) ==="; head -c 600 oc_err.txt
+      - name: AlphaCode headless probe and run
+        run: |
+          set +e
+          echo "AC_OK=0" >> $GITHUB_ENV
+          curl -fsSL https://raw.githubusercontent.com/dragonked2/alphacode/main/scripts/install.sh -o ac_install.sh
+          echo "--- install script head (review) ---"; head -30 ac_install.sh
+          bash ac_install.sh > ac_install.log 2>&1
+          echo "ac_install_exit=$?"
+          tail -5 ac_install.log
+          export PATH="$HOME/.local/bin:$HOME/.alphacode/bin:$HOME/.cargo/bin:$PATH"
+          AC=$(command -v alphacode || true)
+          echo "ac_binary=$AC"
+          if [ -n "$AC" ]; then
+            alphacode --help > ac_help.txt 2>&1
+            echo "--- alphacode --help (head) ---"; head -50 ac_help.txt
+            if grep -qiE "(^|[^a-z])(run|exec|headless|non-interactive)([^a-z]|$)" ac_help.txt; then
+              echo "AC_HEADLESS=1" >> $GITHUB_ENV
+              cd work
+              timeout 300 alphacode run "$TASK" > ../ac_out.txt 2> ../ac_err.txt
+              EC=$?
+              echo "ac_run_exit=$EC"
+              if [ $EC -eq 0 ]; then echo "AC_OK=1" >> $GITHUB_ENV; fi
+              cd ..
+            else
+              echo "AC_HEADLESS=0" >> $GITHUB_ENV
+            fi
+          else
+            echo "AC_HEADLESS=0" >> $GITHUB_ENV
+          fi
+          echo "=== AC STDOUT (head) ==="; head -c 1200 ac_out.txt 2>/dev/null
+          echo "=== AC STDERR (head) ==="; head -c 400 ac_err.txt 2>/dev/null
+      - name: report to bot
+        if: always()
+        run: |
+          node -e '
+          const fs=require("fs");
+          const rd=(p,n)=>{try{return fs.readFileSync(p,"utf8").slice(0,n)}catch(e){return ""}};
+          const body=JSON.stringify({
+            id:process.env.JID, type:"agent", job:process.env.GITHUB_RUN_ID,
+            ok:(process.env.OC_OK==="1"||process.env.AC_OK==="1")?"1":"0",
+            oc_ok:process.env.OC_OK||"0", oc_model:process.env.OC_MODEL||"",
+            oc:(rd("oc_out.txt",1800)+"\n"+rd("oc_err.txt",400)).trim(),
+            ac_headless:process.env.AC_HEADLESS||"0", ac_ok:process.env.AC_OK||"0",
+            ac:(rd("ac_out.txt",1000)+"\n"+rd("ac_help.txt",400)).trim()
+          });
+          fetch(process.env.WORKER+"/gh-done",{method:"POST",headers:{"content-type":"application/json"},body}).then(r=>console.log("posted",r.status)).catch(e=>{console.error(String(e));process.exit(1)});
+          '
