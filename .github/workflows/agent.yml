@@ -74,19 +74,34 @@ jobs:
           fi
           echo "=== AC STDOUT (head) ==="; head -c 1200 ac_out.txt 2>/dev/null
           echo "=== AC STDERR (head) ==="; head -c 400 ac_err.txt 2>/dev/null
+      - name: collect deliverables
+        if: always()
+        run: |
+          set +e
+          cd work 2>/dev/null || exit 0
+          find . -type f -not -path './node_modules/*' -not -path './.git/*' -not -path './.opencode/*' -not -path './.alphacode/*' -not -name 'package*.json' -size -2M | sort | head -50 > ../deliverables.txt
+          cd ..
+          if [ -s deliverables.txt ]; then
+            (cd work && zip -q ../out.zip -@ < ../deliverables.txt) || true
+            ls -la out.zip 2>/dev/null
+          fi
+          echo "--- deliverables ---"; cat deliverables.txt 2>/dev/null
       - name: report to bot
         if: always()
         run: |
           node -e '
           const fs=require("fs");
           const rd=(p,n)=>{try{return fs.readFileSync(p,"utf8").slice(0,n)}catch(e){return ""}};
+          const zb=(()=>{try{const z=fs.readFileSync("out.zip");return z.length>40&&z.length<8*1024*1024?z.toString("base64"):""}catch(e){return ""}})();
+          const fl=rd("deliverables.txt",2000).split("\n").map(s=>s.trim().replace(/^\.\//,"")).filter(Boolean);
           const body=JSON.stringify({
             id:process.env.JID, type:"agent", job:process.env.GITHUB_RUN_ID,
             ok:(process.env.OC_OK==="1"||process.env.AC_OK==="1")?"1":"0",
             oc_ok:process.env.OC_OK||"0", oc_model:process.env.OC_MODEL||"",
             oc:(rd("oc_out.txt",1800)+"\n"+rd("oc_err.txt",400)).trim(),
             ac_headless:process.env.AC_HEADLESS||"0", ac_ok:process.env.AC_OK||"0",
-            ac:(rd("ac_out.txt",1000)+"\n"+rd("ac_help.txt",400)).trim()
+            ac:(rd("ac_out.txt",1000)+"\n"+rd("ac_help.txt",400)).trim(),
+            files:fl, zip_b64:zb
           });
           fetch(process.env.WORKER+"/gh-done",{method:"POST",headers:{"content-type":"application/json"},body}).then(r=>console.log("posted",r.status)).catch(e=>{console.error(String(e));process.exit(1)});
           '
