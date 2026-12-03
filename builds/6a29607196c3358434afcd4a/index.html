@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>مرصد النماذج — صفحة تجريبية للاختبار</title>
+<meta name="description" content="غرفة اختبار محلية لمقارنة إعدادات النماذج، وضبط الطلب، ونسخه. تعمل بالكامل داخل المتصفح.">
+<style>
+  :root {
+    --stone: #dde1dd;
+    --stone-deep: #cdd4cf;
+    --panel: #f5f5ef;
+    --ink: #16232a;
+    --ink-soft: #24343c;
+    --muted: #586864;
+    --line: #b6c1bc;
+    --signal: #d9472b;
+    --signal-wash: #f2d9d1;
+    --teal: #1c6b60;
+    --readout: #15242b;
+    --readout-fg: #e9efea;
+    --readout-muted: #93a7a2;
+    --radius: 2px;
+    --sans: "Segoe UI", "Noto Sans Arabic", "Noto Kufi Arabic", Tahoma, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      linear-gradient(var(--stone) 0 0) padding-box,
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(22,35,42,.045) 31px 32px),
+      repeating-linear-gradient(90deg, transparent 0 31px, rgba(22,35,42,.045) 31px 32px);
+    background-color: var(--stone);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  .skip {
+    position: absolute;
+    inset-inline-start: 1rem;
+    top: -4rem;
+    z-index: 20;
+    padding: .6rem 1rem;
+    background: var(--ink);
+    color: var(--readout-fg);
+    text-decoration: none;
+    border-radius: var(--radius);
+  }
+  .skip:focus { top: 1rem; }
+
+  .wrap {
+    width: min(1180px, 100% - 3rem);
+    margin-inline: auto;
+  }
+
+  /* ---------- header ---------- */
+  .topbar {
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .topbar .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.05rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    text-decoration: none;
+  }
+
+  .brand svg { flex: none; }
+
+  .brand-name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .brand-name strong {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+
+  .brand-name span {
+    font-size: .78rem;
+    color: var(--muted);
+  }
+
+  .local-state {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem .75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    font-size: .8rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .local-state::before {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 3px rgba(28,107,96,.16);
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.35fr .65fr;
+    gap: 2rem;
+    align-items: end;
+    padding-block: clamp(2.4rem, 6vw, 4.5rem) clamp(1.8rem, 4vw, 2.6rem);
+  }
+
+  .hero h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 5.4vw, 4.1rem);
+    line-height: 1.14;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    max-width: 17ch;
+  }
+
+  .hero p {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--ink-soft);
+    font-size: clamp(.98rem, 1.4vw, 1.08rem);
+  }
+
+  .hero-aside {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 1.5rem;
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.9;
+  }
+
+  .hero-aside b {
+    display: block;
+    color: var(--ink);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  /* ---------- bench ---------- */
+  .bench {
+    display: grid;
+    grid-template-columns: 1.06fr .94fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+  }
+
+  .composer {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+
+  .panel-head span {
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .field-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .45rem;
+    font-size: .86rem;
+    font-weight: 700;
+  }
+
+  .field-label em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: .78rem;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 168px;
+    resize: vertical;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fdfdfa;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: .97rem;
+    line-height: 1.8;
+  }
+
+  textarea::placeholder { color: #8b9894; }
+
+  textarea:focus {
+    border-color: var(--ink);
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+
+  .composer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .7rem;
+  }
+
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, transform .15s ease;
+  }
+
+  .btn:hover { background: var(--stone-deep); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-quiet {
+    border-color: var(--line);
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #bf3a21; }
+
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    border-top: 1px dashed var(--line);
+    font-size: .8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .counts b {
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: .86rem;
+  }
+
+  .composer-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+  }
+
+  .check-result {
+    margin: 0;
+    font-size: .82rem;
+    color: var(--muted);
+    flex: 1 1 14rem;
+    min-height: 1.4rem;
+  }
+
+  .check-result.ok { color: var(--teal); font-weight: 600; }
+  .check-result.warn { color: var(--signal); font-weight: 600; }
+
+  /* ---------- readout ---------- */
+  .readout {
+    position: relative;
+    overflow: hidden;
+    background: var(--readout);
+    color: var(--readout-fg);
+    border: 1px solid var(--readout);
+    border-radius: var(--radius);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .readout::after {
+    content: "";
+    position: absolute;
+    inset: auto -20% -45% auto;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217,71,43,.2), transparent 70%);
+    pointer-events: none;
+  }
+
+  .readout .panel-head h2 { color: var(--readout-fg); }
+  .readout .panel-head span { color: var(--readout-muted); }
+
+  .model-id {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+    word-break: break-word;
+    color: #fff;
+  }
+
+  .model-id small {
+    display: block;
+    font-family: var(--sans);
+    font-size: .78rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--readout-muted);
+    margin-top: .35rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+  .tag {
+    border: 1px solid rgba(233,239,234,.22);
+    border-radius: 999px;
+    padding: .15rem .6rem;
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--readout-fg);
+    background: rgba(233,239,234,.05);
+  }
+
+  .tag-ar {
+    font-family: var(--sans);
+    color: var(--readout-muted);
+    border-style: dashed;
+  }
+
+  .signals {
+    display: flex;
+    align-items: flex-end;
+    gap: .3rem;
+    height: 58px;
+    padding-block: .25rem;
+  }
+
+  .signals i {
+    flex: 1;
+    height: var(--h, 30%);
+    min-height: 5px;
+    background: linear-gradient(to top, var(--signal), #f08a52);
+    border-radius: 1px;
+    transition: height .35s cubic-bezier(.22,.61,.36,1);
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: rgba(233,239,234,.14);
+    border: 1px solid rgba(233,239,234,.14);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .metric {
+    background: var(--readout);
+    padding: .65rem .8rem;
+  }
+
+  .metric dt {
+    font-size: .7rem;
+    color: var(--readout-muted);
+    margin-bottom: .12rem;
+  }
+
+  .metric dd {
+    margin: 0;
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--readout-fg);
+  }
+
+  .readout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin-top: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .readout .btn {
+    border-color: rgba(233,239,234,.35);
+    color: var(--readout-fg);
+  }
+  .readout .btn:hover { background: rgba(233,239,234,.12); }
+
+  .readout .btn-copy {
+    background: var(--readout-fg);
+    border-color: var(--readout-fg);
+    color: var(--readout);
+  }
+  .readout .btn-copy:hover { background: #fff; }
+
+  .toast {
+    margin: 0;
+    min-height: 1.4rem;
+    font-size: .78rem;
+    color: var(--readout-muted);
+  }
+  .toast.ok { color: #8fd8c5; }
+
+  /* ---------- roster ---------- */
+  .roster {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .roster-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding-bottom: .8rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .roster-head h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .roster-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .84rem;
+  }
+
+  .model-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .model-list li { border-bottom: 1px solid var(--line); }
+
+  .model-row {
+    appearance: none;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.2rem minmax(0, 2.6fr) minmax(0, 1.3fr) auto;
+    align-items: center;
+    gap: .9rem;
+    padding: .95rem .4rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color .15s ease, padding-inline .15s ease;
+  }
+
+  .model-row:hover { background: rgba(245,245,239,.7); padding-inline: .8rem .4rem; }
+
+  .model-row .dot {
+    width: .72rem;
+    height: .72rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+
+  .model-row[aria-pressed="true"] .dot {
+    background: var(--signal);
+    border-color: var(--signal);
+    box-shadow: 0 0 0 4px var(--signal-wash);
+  }
+
+  .model-row[aria-pressed="true"] { background: rgba(245,245,239,.9); }
+
+  .model-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+  }
+
+  .model-name {
+    font-family: var(--mono);
+    font-size: .92rem;
+    font-weight: 700;
+    direction: ltr;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .model-family {
+    font-size: .78rem;
+    color: var(--muted);
+  }
+
+  .model-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: .1rem .5rem;
+    font-size: .7rem;
+    color: var(--ink-soft);
+    background: rgba(245,245,239,.8);
+    white-space: nowrap;
+  }
+
+  .model-pick {
+    font-size: .76rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .model-row[aria-pressed="true"] .model-pick { color: var(--signal); }
+
+  .foot {
+    border-top: 1px solid var(--ink);
+    padding-block: 1.4rem 2rem;
+  }
+
+  .foot .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .6rem 1.5rem;
+    color: var(--muted);
+    font-size: .8rem;
+  }
+
+  .foot strong { color: var(--ink); font-weight: 700; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; align-items: start; }
+    .hero-aside {
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+      padding-inline-start: 0;
+      padding-top: 1rem;
+    }
+    .hero-aside b { display: inline; font-size: 1.1rem; }
+    .bench { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 620px) {
+    .wrap { width: min(1180px, 100% - 2rem); }
+    .brand-name span { display: none; }
+    .model-row {
+      grid-template-columns: 1.1rem minmax(0, 1fr) auto;
+      row-gap: .45rem;
+    }
+    .model-meta { grid-column: 2 / -1; }
+    .model-pick { grid-column: 3; grid-row: 1; }
+    .model-family { font-size: .74rem; }
+    .counts { gap: .8rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#bench">تجاوز إلى غرفة الاختبار</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="مرصد النماذج، العودة إلى الأعلى">
+      <svg width="38" height="38" viewBox="0 0 38 38" role="img" aria-hidden="true" focusable="false">
+        <circle cx="19" cy="19" r="16.5" fill="none" stroke="#16232a" stroke-width="1.6"/>
+        <path d="M19 5.5v6M19 26.5v6M5.5 19h6M26.5 19h6" stroke="#16232a" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M9 23l4.5-6 4 4 4.5-8 3 5 4-3" fill="none" stroke="#d9472b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">
+        <strong>مرصد النماذج</strong>
+        <span>غرفة اختبار محلية</span>
+      </span>
+    </a>
+    <div class="local-state">يعمل دون اتصال أو مفاتيح</div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">غرفة اختبار صغيرة للنماذج الكبيرة.</h1>
+      <p>اختر إعدادًا، اكتب طلبك التجريبي، وافحصه قبل النسخ. كل شيء يجري داخل المتصفح: لا يُرسل نصك إلى أي مكان، ولا تحتاج إلى مفتاح.</p>
+    </div>
+    <aside class="hero-aside" aria-label="ملخص سريع">
+      <b>٥ نماذج</b>
+      إعدادات تجريبية جاهزة للمقارنة السريعة. القيم المعروضة مستخرجة من أسماء الإعدادات نفسها، وليست قياسات أداء.
+    </aside>
+  </section>
+
+  <section class="wrap bench" id="bench" aria-label="غرفة الاختبار">
+    <div class="panel composer">
+      <div class="panel-head">
+        <h2>نص التجربة</h2>
+        <span>مسودة محلية</span>
+      </div>
+
+      <label class="field-label" for="prompt">
+        الطلب
+        <em>حتى ٢٠٠٠ حرف</em>
+      </label>
+      <textarea id="prompt" maxlength="2000" spellcheck="false"
+        placeholder="مثال: اكتب فقرة قصيرة تشرح الفرق بين النموذج السريع والنموذج الكثيف، ثم اقترح متى نستخدم كلًا منهما."></textarea>
+
+      <div class="composer-tools">
+        <button class="btn btn-quiet" type="button" id="sample">إدراج عيّنة</button>
+        <button class="btn btn-quiet" type="button" id="clear">مسح</button>
+      </div>
+
+      <div class="counts">
+        <span><b id="char-count">0</b> حرفًا</span>
+        <span><b id="word-count">0</b> كلمة</span>
+        <span><b id="limit-count">2000</b> الحد</span>
+      </div>
+
+      <div class="composer-foot">
+        <p class="check-result" id="check-result" role="status" aria-live="polite">لم يُفحص الإعداد بعد.</p>
+        <button class="btn btn-primary" type="button" id="check">افحص الإعداد</button>
+      </div>
+    </div>
+
+    <aside class="readout" aria-labelledby="readout-title">
+      <div class="panel-head">
+        <h2 id="readout-title">قراءة مباشرة</h2>
+        <span id="selection-note">النموذج المحدد</span>
+      </div>
+
+      <div>
+        <p class="model-id" id="model-id" dir="ltr">deepseek-v4.1-flash-free</p>
+        <p class="model-id" style="margin-top:.15rem"><small id="model-family">DeepSeek · الإصدار 4.1</small></p>
+      </div>
+
+      <div class="tags" id="model-tags" aria-label="وسوم الإعداد"></div>
+
+      <div class="signals" id="signals" aria-hidden="true">
+        <i style="--h:38%"></i><i style="--h:64%"></i><i style="--h:46%"></i>
+        <i style="--h:82%"></i><i style="--h:54%"></i><i style="--h:70%"></i><i style="--h:34%"></i>
+      </div>
+
+      <dl class="metrics">
+        <div class="metric"><dt>الطابع</dt><dd id="metric-speed">سريع</dd></div>
+        <div class="metric"><dt>الحجم</dt><dd id="metric-size">غير معلن</dd></div>
+        <div class="metric"><dt>الوصول</dt><dd>مجاني</dd></div>
+        <div class="metric"><dt>الحالة</dt><dd id="metric-state">جاهز محليًا</dd></div>
+      </dl>
+
+      <div class="readout-actions">
+        <button class="btn btn-copy" type="button" id="copy">نسخ إعداد JSON</button>
+        <button class="btn" type="button" id="reset">استعادة الافتراضي</button>
+      </div>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </aside>
+  </section>
+
+  <section class="wrap roster" aria-labelledby="roster-title">
+    <div class="roster-head">
+      <h2 id="roster-title">النماذج المتاحة</h2>
+      <p>اضغط على أي صف لاختياره. الوسوم مأخوذة من اسم الإعداد.</p>
+    </div>
+    <ul class="model-list" id="model-list"></ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span><strong>صفحة تجريبية للاختبار.</strong> بياناتك تبقى في هذا التبويب.</span>
+    <span id="clock">آخر تحديث محلي</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var models = [
+    {
+      id: "deepseek-v4.1-flash-free",
+      family: "DeepSeek",
+      version: "الإصدار 4.1",
+      speed: "سريع",
+      size: "غير معلن",
+      tags: ["flash", "v4.1", "free"],
+      arabic: ["سريع", "مجاني"]
+    },
+    {
+      id: "beam-free",
+      family: "Beam",
+      version: "إعداد أساسي",
+      speed: "متوازن",
+      size: "غير معلن",
+      tags: ["free"],
+      arabic: ["أساسي", "مجاني"]
+    },
+    {
+      id: "flint-40b-free",
+      family: "Flint",
+      version: "إعداد كثيف",
+      speed: "متأنٍّ",
+      size: "٤٠ مليار معامل",
+      tags: ["40b", "free"],
+      arabic: ["كثيف", "مجاني"]
+    },
+    {
+      id: "glm-5.3-flash-free",
+      family: "GLM",
+      version: "الإصدار 5.3",
+      speed: "سريع",
+      size: "غير معلن",
+      tags: ["flash", "v5.3", "free"],
+      arabic: ["سريع", "مجاني"]
+    },
+    {
+      id: "hy4-flash-free",
+      family: "HY4",
+      version: "الإصدار 4",
+      speed: "سريع",
+      size: "غير معلن",
+      tags: ["flash", "v4", "free"],
+      arabic: ["سريع", "مجاني"]
+    }
+  ];
+
+  var SAMPLE = "اكتب فقرة قصيرة تشرح الفرق بين النموذج السريع والنموذج الكثيف، ثم اقترح متى نستخدم كلًا منهما في مشروع صغير.";
+  var DEFAULT_MODEL = 0;
+
+  var state = { selected: DEFAULT_MODEL, prompt: "" };
+
+  var promptEl = document.getElementById("prompt");
+  var charCount = document.getElementById("char-count");
+  var wordCount = document.getElementById("word-count");
+  var modelIdEl = document.getElementById("model-id");
+  var modelFamilyEl = document.getElementById("model-family");
+  var tagsEl = document.getElementById("model-tags");
+  var metricSpeed = document.getElementById("metric-speed");
+  var metricSize = document.getElementById("metric-size");
+  var metricState = document.getElementById("metric-state");
+  var listEl = document.getElementById("model-list");
+  var resultEl = document.getElementById("check-result");
+  var toastEl = document.getElementById("toast");
+  var signalsEl = document.getElementById("signals");
+  var selectionNote = document.getElementById("selection-note");
+  var clockEl = document.getElementById("clock");
+
+  function countWords(text) {
+    var trimmed = text.trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).length;
+  }
+
+  function renderList() {
+    listEl.innerHTML = "";
+    models.forEach(function (model, index) {
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "model-row";
+      btn.setAttribute("aria-pressed", index === state.selected ? "true" : "false");
+      btn.setAttribute("aria-label", "اختيار النموذج " + model.id);
+      btn.dataset.index = String(index);
+
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      var main = document.createElement("span");
+      main.className = "model-main";
+      var name = document.createElement("span");
+      name.className = "model-name";
+      name.textContent = model.id;
+      var fam = document.createElement("span");
+      fam.className = "model-family";
+      fam.textContent = model.family + " · " + model.version;
+      main.appendChild(name);
+      main.appendChild(fam);
+
+      var meta = document.createElement("span");
+      meta.className = "model-meta";
+      model.tags.forEach(function (tag) {
+        var chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = tag;
+        meta.appendChild(chip);
+      });
+
+      var pick = document.createElement("span");
+      pick.className = "model-pick";
+      pick.textContent = index === state.selected ? "محدد" : "اختيار";
+
+      btn.appendChild(dot);
+      btn.appendChild(main);
+      btn.appendChild(meta);
+      btn.appendChild(pick);
+      li.appendChild(btn);
+      listEl.appendChild(li);
+    });
+  }
+
+  function renderReadout() {
+    var model = models[state.selected];
+    modelIdEl.textContent = model.id;
+    modelFamilyEl.textContent = model.family + " · " + model.version;
+    metricSpeed.textContent = model.speed;
+    metricSize.textContent = model.size;
+    selectionNote.textContent = model.family + " محدد";
+
+    tagsEl.innerHTML = "";
+    model.tags.forEach(function (tag) {
+      var t = document.createElement("span");
+      t.className = "tag";
+      t.textContent = tag;
+      tagsEl.appendChild(t);
+    });
+    model.arabic.forEach(function (tag) {
+      var t = document.createElement("span");
+      t.className = "tag tag-ar";
+      t.textContent = tag;
+      tagsEl.appendChild(t);
+    });
+  }
+
+  function renderSignals() {
+    var textLength = state.prompt.length;
+    var bars = signalsEl.querySelectorAll("i");
+    for (var i = 0; i < bars.length; i++) {
+      var wave = Math.sin((textLength + i * 13) / 11) * 0.24 + 0.5;
+      var base = 0.24 + (textLength % 17) / 40;
+      var height = Math.max(12, Math.min(96, Math.round((wave + base) * 100)));
+      bars[i].style.setProperty("--h", height + "%");
+    }
+  }
+
+  function renderCounts() {
+    charCount.textContent = String(state.prompt.length);
+    wordCount.textContent = String(countWords(state.prompt));
+  }
+
+  function renderPickLabels() {
+    var rows = listEl.querySelectorAll(".model-row");
+    rows.forEach(function (row, index) {
+      row.setAttribute("aria-pressed", index === state.selected ? "true" : "false");
+      var pick = row.querySelector(".model-pick");
+      if (pick) pick.textContent = index === state.selected ? "محدد" : "اختيار";
+    });
+  }
+
+  function selectModel(index) {
+    state.selected = index;
+    renderReadout();
+    renderPickLabels();
+    renderSignals();
+    resultEl.textContent = "تم تغيير النموذج. افحص الإعداد من جديد.";
+    resultEl.className = "check-result";
+    metricState.textContent = "جاهز محليًا";
+  }
+
+  function buildConfig() {
+    return {
+      model: models[state.selected].id,
+      prompt: state.prompt,
+      meta: {
+        characters: state.prompt.length,
+        words: countWords(state.prompt),
+        local_only: true
+      }
+    };
+  }
+
+  function checkSetup() {
+    var words = countWords(state.prompt);
+    var model = models[state.selected];
+    if (!state.prompt.trim()) {
+      resultEl.textContent = "أضف نصًا للطلب أولًا، ثم أعد الفحص.";
+      resultEl.className = "check-result warn";
+      metricState.textContent = "بانتظار نص";
+      return;
+    }
+    if (state.prompt.length > 2000) {
+      resultEl.textContent = "الطلب يتجاوز الحد. اختصره إلى ٢٠٠٠ حرف أو أقل.";
+      resultEl.className = "check-result warn";
+      metricState.textContent = "يحتاج مراجعة";
+      return;
+    }
+    resultEl.textContent = "الإعداد صالح: " + model.id + " مع " + words + " كلمة. جاهز للنسخ.";
+    resultEl.className = "check-result ok";
+    metricState.textContent = "مفحوص محليًا";
+    toastEl.textContent = "الفحص اكتمل دون إرسال أي بيانات.";
+    toastEl.className = "toast ok";
+  }
+
+  function copyConfig() {
+    var pretty = JSON.stringify(buildConfig(), null, 2);
+    function done() {
+      toastEl.textContent = "تم نسخ إعداد JSON إلى الحافظة.";
+      toastEl.className = "toast ok";
+    }
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = pretty;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+        done();
+      } catch (error) {
+        toastEl.textContent = "تعذّر النسخ التلقائي. حدّد النص وانسخه يدويًا.";
+        toastEl.className = "toast";
+      }
+      document.body.removeChild(area);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pretty).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  promptEl.addEventListener("input", function () {
+    state.prompt = promptEl.value;
+    renderCounts();
+    renderSignals();
+    if (resultEl.classList.contains("ok")) {
+      resultEl.textContent = "تغيّر النص. أعد الفحص للتأكد.";
+      resultEl.className = "check-result";
+    }
+  });
+
+  listEl.addEventListener("click", function (event) {
+    var row = event.target.closest(".model-row");
+    if (!row) return;
+    selectModel(Number(row.dataset.index));
+  });
+
+  document.getElementById("sample").addEventListener("click", function () {
+    promptEl.value = SAMPLE;
+    state.prompt = SAMPLE;
+    renderCounts();
+    renderSignals();
+    promptEl.focus();
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    promptEl.value = "";
+    state.prompt = "";
+    renderCounts();
+    renderSignals();
+    resultEl.textContent = "لم يُفحص الإعداد بعد.";
+    resultEl.className = "check-result";
+    promptEl.focus();
+  });
+
+  document.getElementById("check").addEventListener("click", checkSetup);
+  document.getElementById("copy").addEventListener("click", copyConfig);
+
+  document.getElementById("reset").addEventListener("click", function () {
+    state.selected = DEFAULT_MODEL;
+    state.prompt = "";
+    promptEl.value = "";
+    renderReadout();
+    renderPickLabels();
+    renderCounts();
+    renderSignals();
+    resultEl.textContent = "لم يُفحص الإعداد بعد.";
+    resultEl.className = "check-result";
+    toastEl.textContent = "";
+    toastEl.className = "toast";
+    metricState.textContent = "جاهز محليًا";
+  });
+
+  function updateClock() {
+    var now = new Date();
+    try {
+      var formatted = new Intl.DateTimeFormat("ar", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(now);
+      clockEl.textContent = "آخر تحديث محلي · " + formatted;
+    } catch (error) {
+      clockEl.textContent = "آخر تحديث محلي · " + now.toTimeString().slice(0, 5);
+    }
+  }
+
+  renderList();
+  renderReadout();
+  renderCounts();
+  renderSignals();
+  updateClock();
+  setInterval(updateClock, 60000);
+})();
+</script>
+</body>
+</html>
