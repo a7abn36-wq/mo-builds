@@ -100,7 +100,7 @@ jobs:
             oc_ok:process.env.OC_OK||"0", oc_model:process.env.OC_MODEL||"",
             oc:(rd("oc_out.txt",1800)+"\n"+rd("oc_err.txt",400)).trim(),
             ac_headless:process.env.AC_HEADLESS||"0", ac_ok:process.env.AC_OK||"0",
-            ac:(rd("ac_out.txt",1000)+"\n"+rd("ac_help.txt",400)).trim(),
+            ac:(rd("ac_out.txt",1200)+"\n"+rd("ac_err.txt",300)).trim(),
             files:fl, zip_b64:zb
           });
           fetch(process.env.WORKER+"/gh-done",{method:"POST",headers:{"content-type":"application/json"},body}).then(r=>console.log("posted",r.status)).catch(e=>{console.error(String(e));process.exit(1)});
