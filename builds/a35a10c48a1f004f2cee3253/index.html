@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="مِسبار: صفحة تجريبية تفاعلية لاختبار الأزرار والمفاتيح والمدخلات داخل المتصفح.">
+<title>مِسبار — لوحة اختبار الواجهة</title>
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#E8ECE6;
+    --surface:#F4F6F1;
+    --surface-2:#DDE4DC;
+    --ink:#16211B;
+    --ink-soft:#4C5A53;
+    --line:#C2CCC2;
+    --line-strong:#96A398;
+    --accent:#C6204A;
+    --accent-ink:#FFFFFF;
+    --accent-soft:#F1D2DA;
+    --ok:#1B7F6B;
+    --shadow:0 10px 30px rgba(22,33,27,.10);
+    --radius:2px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: "Noto Kufi Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --paper:#1A1D23;
+    --surface:#22262E;
+    --surface-2:#2B303A;
+    --ink:#EDEFEA;
+    --ink-soft:#A9B3AC;
+    --line:#3A414D;
+    --line-strong:#566173;
+    --accent:#FF6B8A;
+    --accent-ink:#22131A;
+    --accent-soft:#4A2330;
+    --ok:#5FD3B6;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  :root.contrast{
+    --paper:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-2:#EDF1ED;
+    --ink:#000000;
+    --ink-soft:#1F2A23;
+    --line:#6A776D;
+    --line-strong:#26332B;
+    --accent:#A4002C;
+    --accent-ink:#FFFFFF;
+    --accent-soft:#F4D3DB;
+    --ok:#00664F;
+  }
+  :root[data-theme="dark"].contrast{
+    --paper:#000000;
+    --surface:#0B0F13;
+    --surface-2:#161D24;
+    --ink:#FFFFFF;
+    --ink-soft:#E2E8E3;
+    --line:#8592A0;
+    --line-strong:#C3CCD6;
+    --accent:#FF9DB2;
+    --accent-ink:#1A0A0F;
+    --accent-soft:#3A1A24;
+    --ok:#8CF0D4;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.75;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent); color:var(--accent-ink); }
+  h1,h2,h3,p,dl,dd,dt,figure{ margin:0; }
+  button{ font:inherit; color:inherit; cursor:pointer; }
+  a{ color:inherit; }
+  canvas{ display:block; }
+  .wrap{
+    width:min(1180px, calc(100% - 40px));
+    margin-inline:auto;
+  }
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:2px; }
+  .skip{
+    position:absolute; inset-inline-start:16px; top:-60px; z-index:20;
+    background:var(--accent); color:var(--accent-ink);
+    padding:10px 16px; border-radius:var(--radius);
+    font-weight:700; text-decoration:none;
+    transition:top .15s ease;
+  }
+  .skip:focus{ top:12px; }
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:20px; flex-wrap:wrap;
+    padding:22px 0 18px;
+    border-bottom:1px solid var(--line-strong);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .brand-mark{
+    position:relative; flex:0 0 auto;
+    width:24px; height:24px; border:1.5px solid var(--ink); border-radius:50%;
+  }
+  .brand-mark::before,.brand-mark::after{
+    content:""; position:absolute; background:var(--accent);
+  }
+  .brand-mark::before{ inset-inline-start:50%; top:-4px; bottom:-4px; width:1.5px; transform:translateX(50%); }
+  .brand-mark::after{ top:50%; inset-inline:-4px; height:1.5px; transform:translateY(-50%); }
+  .brand-name{ font-weight:800; font-size:1.22rem; line-height:1; }
+  .brand-sub{
+    font-family:var(--mono); font-size:.72rem; color:var(--ink-soft);
+    border-inline-start:1px solid var(--line-strong); padding-inline-start:12px;
+    line-height:1.2;
+  }
+  .masthead-actions{ display:flex; align-items:center; gap:10px; }
+  .theme-btn{ display:inline-flex; align-items:center; gap:8px; }
+  .theme-dot{
+    width:11px; height:11px; border-radius:50%;
+    border:2px solid currentColor; background:transparent;
+    transition:background .18s ease;
+  }
+  :root[data-theme="dark"] .theme-dot{ background:var(--accent); border-color:var(--accent); }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    appearance:none;
+    border:1px solid var(--line-strong);
+    background:var(--surface);
+    color:var(--ink);
+    border-radius:var(--radius);
+    padding:10px 14px;
+    font-weight:600;
+    line-height:1.4;
+    transition:background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+  }
+  .btn:hover{ border-color:var(--ink); }
+  .btn:active{ transform:translateY(1px); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .btn.primary:hover{ filter:brightness(1.07); }
+  .btn.ghost{ background:transparent; }
+  .btn.danger{ color:var(--accent); border-color:var(--accent-soft); }
+  .btn.danger:hover{ border-color:var(--accent); }
+  .icon-btn{
+    display:inline-grid; place-items:center;
+    width:44px; height:44px; padding:0;
+    font-family:var(--mono); font-size:1.35rem; font-weight:600;
+  }
+  .link{
+    appearance:none; border:0; background:none; padding:2px 0;
+    color:var(--ink-soft); font-size:.78rem; font-weight:600;
+    text-decoration:underline; text-underline-offset:3px;
+    text-decoration-color:var(--line-strong);
+  }
+  .link:hover{ color:var(--accent); text-decoration-color:var(--accent); }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    display:grid;
+    grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+    gap:clamp(32px,5vw,72px);
+    align-items:center;
+    padding:clamp(44px,7vw,92px) 0 clamp(38px,6vw,72px);
+  }
+  .hero-copy{ animation:rise .55s ease both; }
+  .hero h1{
+    font-size:clamp(2.4rem, 6.2vw, 4.5rem);
+    line-height:1.12;
+    font-weight:800;
+    text-wrap:balance;
+    max-width:15ch;
+  }
+  .lede{
+    margin-top:clamp(16px,2.2vw,24px);
+    max-width:46ch;
+    color:var(--ink-soft);
+    font-size:clamp(1rem,1.4vw,1.12rem);
+    line-height:1.85;
+  }
+  .readouts{
+    display:flex; flex-wrap:wrap; gap:clamp(20px,4vw,44px);
+    margin-top:clamp(28px,4vw,44px);
+    padding-top:16px;
+    border-top:1px solid var(--line-strong);
+  }
+  .readouts div{ display:flex; flex-direction:column; gap:2px; }
+  .readouts dt{
+    font-family:var(--mono); font-size:.68rem; color:var(--ink-soft);
+    line-height:1.4;
+  }
+  .readouts dd{
+    font-family:var(--mono); font-size:1.02rem; letter-spacing:.02em;
+    line-height:1.4;
+  }
+
+  .specimen{ animation:rise .55s .09s ease both; }
+  .specimen-frame{
+    position:relative;
+    padding:14px;
+    background:var(--surface);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .scope{
+    width:100%;
+    height:clamp(220px,30vw,300px);
+    border:1px solid var(--line);
+    background:
+      linear-gradient(180deg, transparent, transparent);
+  }
+  .corner{
+    position:absolute; width:12px; height:12px; pointer-events:none;
+    border-color:var(--accent); border-style:solid; border-width:0;
+  }
+  .corner.tl{ top:6px; inset-inline-start:6px; border-top-width:2px; border-inline-start-width:2px; }
+  .corner.tr{ top:6px; inset-inline-end:6px; border-top-width:2px; border-inline-end-width:2px; }
+  .corner.bl{ bottom:6px; inset-inline-start:6px; border-bottom-width:2px; border-inline-start-width:2px; }
+  .corner.br{ bottom:6px; inset-inline-end:6px; border-bottom-width:2px; border-inline-end-width:2px; }
+  .specimen-foot{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin-top:12px; padding-top:10px;
+    border-top:1px solid var(--line);
+    font-family:var(--mono); font-size:.72rem; color:var(--ink-soft);
+  }
+  .specimen-foot span:last-child{ color:var(--accent); }
+  .specimen-note{
+    margin-top:14px; font-size:.86rem; color:var(--ink-soft); max-width:40ch;
+  }
+
+  /* ---------- Bench ---------- */
+  .bench{ padding-bottom:8px; }
+  .bench-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:16px 32px; flex-wrap:wrap;
+    padding:22px 0 20px;
+    border-top:1px solid var(--line-strong);
+  }
+  .bench-head h2{
+    font-size:clamp(1.5rem,3vw,2rem);
+    font-weight:800; line-height:1.25;
+  }
+  .bench-head p{ color:var(--ink-soft); font-size:.92rem; }
+  .bench-grid{
+    display:grid;
+    grid-template-columns:repeat(12, minmax(0,1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .cell{
+    background:var(--surface);
+    padding:clamp(18px,2.4vw,26px);
+    display:flex; flex-direction:column; gap:16px;
+    min-width:0;
+  }
+  .cell-counter{ grid-column:span 4; }
+  .cell-range{ grid-column:span 4; }
+  .cell-validate{ grid-column:span 4; }
+  .cell-toggles{ grid-column:span 5; }
+  .cell-actions{ grid-column:span 3; }
+  .cell-log{ grid-column:span 4; }
+
+  .cell-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:8px 12px; flex-wrap:wrap;
+  }
+  .cell-head h3{ font-size:1.02rem; font-weight:700; line-height:1.4; }
+  .tag{
+    font-family:var(--mono); font-size:.7rem; line-height:1.5;
+    color:var(--ink-soft);
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:2px 7px;
+    white-space:nowrap;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .tag.is-ok{ color:var(--ok); border-color:var(--ok); }
+  .tag.is-error{ color:var(--accent); border-color:var(--accent); }
+
+  .counter-value{
+    margin:auto 0;
+    font-family:var(--mono);
+    font-size:clamp(2.7rem,5vw,3.4rem);
+    font-weight:600;
+    line-height:1;
+    letter-spacing:.02em;
+  }
+  .row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .row .push{ margin-inline-start:auto; }
+
+  .range-wrap{ display:flex; flex-direction:column; gap:8px; margin:auto 0; }
+  .range-wrap output{
+    font-family:var(--mono); font-size:1.5rem; font-weight:600;
+    color:var(--accent); line-height:1;
+  }
+  input[type="range"]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:34px; margin:0;
+    background:transparent; direction:ltr; cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:4px; background:var(--surface-2);
+    border:1px solid var(--line-strong); border-radius:2px;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:18px; height:18px; margin-top:-8px;
+    background:var(--accent); border:2px solid var(--surface); border-radius:50%;
+    box-shadow:0 0 0 1px var(--accent);
+  }
+  input[type="range"]::-moz-range-track{
+    height:4px; background:var(--surface-2);
+    border:1px solid var(--line-strong); border-radius:2px;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:16px; height:16px;
+    background:var(--accent); border:2px solid var(--surface); border-radius:50%;
+    box-shadow:0 0 0 1px var(--accent);
+  }
+  .range-scale{
+    display:flex; justify-content:space-between; direction:ltr;
+    font-family:var(--mono); font-size:.7rem; color:var(--ink-soft);
+  }
+
+  .field{ display:flex; flex-direction:column; gap:7px; margin-top:auto; }
+  .field label{ font-size:.82rem; font-weight:600; color:var(--ink-soft); }
+  .field input{
+    width:100%;
+    padding:11px 12px;
+    font:inherit; color:var(--ink);
+    background:var(--paper);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .field input.is-error{ border-color:var(--accent); }
+  .field input.is-ok{ border-color:var(--ok); }
+  .help{
+    font-size:.78rem; line-height:1.5; color:var(--ink-soft);
+    min-height:1.2em; margin:0;
+    transition:color .15s ease;
+  }
+  .help.is-error{ color:var(--accent); }
+  .help.is-ok{ color:var(--ok); }
+
+  .switch-list{ list-style:none; margin:0; padding:0; }
+  .switch-list li{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:10px 0; border-top:1px solid var(--line);
+  }
+  .switch-list li:first-child{ border-top:0; padding-top:0; }
+  .switch-list li:last-child{ padding-bottom:0; }
+  .switch-list span{ font-size:.9rem; }
+  .switch{
+    position:relative; flex:0 0 auto;
+    width:48px; height:28px; padding:0;
+    background:var(--surface-2);
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    transition:background .18s ease, border-color .18s ease;
+  }
+  .switch .thumb{
+    position:absolute; top:3px; inset-inline-start:3px;
+    width:20px; height:20px; border-radius:50%;
+    background:var(--ink-soft);
+    transition:transform .18s ease, background .18s ease;
+  }
+  .switch[aria-checked="true"]{ background:var(--accent); border-color:var(--accent); }
+  .switch[aria-checked="true"] .thumb{ background:var(--accent-ink); transform:translateX(-20px); }
+
+  .stack{ display:flex; flex-direction:column; gap:8px; margin-top:auto; }
+  .stack .btn{ width:100%; }
+
+  .log{
+    list-style:none; margin:0; padding:0;
+    max-height:200px; overflow:auto;
+    display:flex; flex-direction:column;
+    scrollbar-width:thin;
+  }
+  .log-item{
+    display:grid; grid-template-columns:1fr auto; gap:10px; align-items:baseline;
+    padding:8px 0; border-top:1px solid var(--line);
+    font-size:.86rem; line-height:1.55;
+    animation:logIn .16s ease both;
+  }
+  .log-item:first-child{ border-top:0; }
+  .log-item time{
+    font-family:var(--mono); font-size:.69rem; color:var(--ink-soft);
+    white-space:nowrap; direction:ltr;
+  }
+  .log-empty{ color:var(--ink-soft); font-size:.86rem; padding:2px 0; }
+
+  /* ---------- Footer ---------- */
+  .foot{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:14px 32px; flex-wrap:wrap;
+    margin-top:clamp(36px,5vw,56px);
+    padding:22px 0 48px;
+    border-top:1px solid var(--line-strong);
+    color:var(--ink-soft);
+    font-size:.82rem;
+  }
+  .foot p{ max-width:56ch; }
+  .foot .mono{ font-family:var(--mono); font-size:.72rem; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; z-index:30;
+    inset-inline-start:24px; bottom:24px;
+    max-width:min(360px, calc(100vw - 48px));
+    padding:13px 16px;
+    background:var(--ink); color:var(--paper);
+    border:1px solid var(--accent);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    font-size:.88rem; font-weight:600;
+    opacity:0; visibility:hidden; transform:translateY(10px);
+    transition:opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+  .toast.show{ opacity:1; visibility:visible; transform:none; }
+
+  /* ---------- Dialog ---------- */
+  dialog{
+    border:1px solid var(--line-strong);
+    background:var(--surface);
+    color:var(--ink);
+    padding:0;
+    width:min(440px, calc(100vw - 32px));
+    border-radius:4px;
+    box-shadow:var(--shadow);
+  }
+  dialog::backdrop{
+    background:rgba(10,16,12,.55);
+    backdrop-filter:blur(2px);
+  }
+  dialog form{ padding:26px; display:flex; flex-direction:column; gap:14px; }
+  dialog h2{ font-size:1.35rem; font-weight:800; line-height:1.4; }
+  dialog p{ color:var(--ink-soft); font-size:.92rem; }
+  dialog .row{ justify-content:flex-start; margin-top:6px; }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:none; }
+  }
+  @keyframes logIn{
+    from{ opacity:0; transform:translateY(-4px); }
+    to{ opacity:1; transform:none; }
+  }
+
+  @media (max-width:1000px){
+    .bench-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .cell{ grid-column:auto; }
+  }
+  @media (max-width:900px){
+    .hero{ grid-template-columns:1fr; align-items:start; }
+    .hero h1{ max-width:18ch; }
+    .specimen{ max-width:640px; }
+    .scope{ height:clamp(200px,42vw,280px); }
+  }
+  @media (max-width:620px){
+    .wrap{ width:calc(100% - 32px); }
+    .bench-grid{ grid-template-columns:1fr; }
+    .masthead{ align-items:flex-start; }
+    .brand-sub{ display:none; }
+    .readouts{ gap:18px 28px; }
+    .specimen-frame{ padding:10px; }
+    .corner{ width:9px; height:9px; }
+    .toast{ inset-inline-start:16px; bottom:16px; }
+    .theme-btn span:last-child{ font-size:.8rem; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#bench">تجاوز إلى منضدة الاختبار</a>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">مِسبار</span>
+      <span class="brand-sub">لوحة اختبار الواجهة</span>
+    </div>
+    <div class="masthead-actions">
+      <button id="themeBtn" class="btn theme-btn" type="button" aria-pressed="false">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span id="themeLabel">الوضع الليلي</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <h1 id="heroTitle">اختبر كل حالة قبل أن يراها أحد.</h1>
+        <p class="lede">صفحة تجريبية حيّة لفحص الأزرار والمفاتيح والمدخلات. كل ما هنا يعمل فعلاً، وكل ضغطة تُسجَّل في وقتها.</p>
+        <dl class="readouts">
+          <div>
+            <dt>الوقت</dt>
+            <dd id="clock" dir="ltr">--:--:--</dd>
+          </div>
+          <div>
+            <dt>عرض النافذة</dt>
+            <dd id="viewportWidth" dir="ltr">—</dd>
+          </div>
+          <div>
+            <dt>الحركة</dt>
+            <dd id="motionState">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="specimen" aria-label="إشارة الاختبار الحيّة">
+        <figure class="specimen-frame">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+          <canvas id="scope" class="scope" role="img" aria-label="رسم موجي يتغير بحسب قيمة التردد وحالة الحركة"></canvas>
+          <figcaption class="specimen-foot">
+            <span>قناة 01</span>
+            <span id="freqReadout">تردد 4.0</span>
+          </figcaption>
+        </figure>
+        <p class="specimen-note">اسحب مؤشر التردد في المنضدة وشاهد الإشارة تستجيب فورًا.</p>
+      </aside>
+    </section>
+
+    <section class="bench" id="bench" aria-labelledby="benchTitle">
+      <div class="bench-head">
+        <h2 id="benchTitle">منضدة الاختبار</h2>
+        <p>ست وحدات تعمل الآن. جرّبها بالفأرة أو بلوحة المفاتيح.</p>
+      </div>
+
+      <div class="bench-grid">
+        <article class="cell cell-counter">
+          <div class="cell-head">
+            <h3>العدّاد</h3>
+            <span class="tag" id="counterState">عند الصفر</span>
+          </div>
+          <p class="counter-value" id="counter" dir="ltr" aria-live="polite">0</p>
+          <div class="row">
+            <button class="btn icon-btn" type="button" data-step="-1" aria-label="إنقاص العدّاد">−</button>
+            <button class="btn icon-btn" type="button" data-step="1" aria-label="زيادة العدّاد">+</button>
+            <button class="btn ghost push" type="button" id="counterReset">تصفير</button>
+          </div>
+        </article>
+
+        <article class="cell cell-range">
+          <div class="cell-head">
+            <h3>التردد</h3>
+            <span class="tag" id="rangeTag">قابل للسحب</span>
+          </div>
+          <div class="range-wrap">
+            <output id="rangeOut" for="freq" dir="ltr">4.0</output>
+            <label class="sr-only" for="freq">قيمة التردد</label>
+            <input id="freq" type="range" min="0.5" max="8" step="0.1" value="4">
+            <div class="range-scale" aria-hidden="true"><span>0.5</span><span>8.0</span></div>
+          </div>
+        </article>
+
+        <article class="cell cell-validate">
+          <div class="cell-head">
+            <h3>التحقق</h3>
+            <span class="tag" id="validTag">بانتظار الإدخال</span>
+          </div>
+          <div class="field">
+            <label for="project">اسم المشروع</label>
+            <input id="project" type="text" autocomplete="off" spellcheck="false" aria-describedby="projectHelp">
+            <p class="help" id="projectHelp" role="status">اكتب ثلاثة أحرف على الأقل.</p>
+          </div>
+        </article>
+
+        <article class="cell cell-toggles">
+          <div class="cell-head">
+            <h3>المفاتيح</h3>
+            <span class="tag" id="toggleCount">1 من 3</span>
+          </div>
+          <ul class="switch-list">
+            <li>
+              <span>تشغيل الإشارة</span>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-switch="motion" data-label="تشغيل الإشارة" aria-label="تشغيل الإشارة"><span class="thumb" aria-hidden="true"></span></button>
+            </li>
+            <li>
+              <span>التباين العالي</span>
+              <button class="switch" type="button" role="switch" aria-checked="false" data-switch="contrast" data-label="التباين العالي" aria-label="التباين العالي"><span class="thumb" aria-hidden="true"></span></button>
+            </li>
+            <li>
+              <span>شبكة القياس</span>
+              <button class="switch" type="button" role="switch" aria-checked="false" data-switch="grid" data-label="شبكة القياس" aria-label="شبكة القياس"><span class="thumb" aria-hidden="true"></span></button>
+            </li>
+          </ul>
+        </article>
+
+        <article class="cell cell-actions">
+          <div class="cell-head">
+            <h3>الاستجابة</h3>
+          </div>
+          <div class="stack">
+            <button class="btn primary" type="button" id="openDialog">افتح الحوار</button>
+            <button class="btn ghost" type="button" id="toastBtn">أظهر تنبيهًا</button>
+            <button class="btn ghost danger" type="button" id="resetAll">أعد الضبط</button>
+          </div>
+        </article>
+
+        <article class="cell cell-log">
+          <div class="cell-head">
+            <h3>سجل الأحداث</h3>
+            <button class="link" type="button" id="clearLog">امسح السجل</button>
+          </div>
+          <ol class="log" id="log" aria-live="polite" aria-label="سجل الأحداث">
+            <li class="log-empty">لم تُسجَّل أي أحداث بعد. جرّب أي وحدة أعلاه.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>مِسبار: صفحة تجريبية تعمل بالكامل داخل متصفحك، بلا خادم ولا مفاتيح. <span class="mono">HTML / CSS / JS</span></p>
+    <p class="mono">مصممة لاختبار الحالات الحدّية: التركيز بلوحة المفاتيح، الحركة المخفّضة، والتباين العالي.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <form method="dialog">
+    <h2 id="dialogTitle">حوار اختبار</h2>
+    <p>هذه نافذة حقيقية مبنية على عنصر dialog. أغلقها بلوحة المفاتيح أو بأحد الزرين، وسيُسجَّل اختيارك في السجل.</p>
+    <div class="row">
+      <button class="btn primary" type="submit" value="ok">تأكيد</button>
+      <button class="btn ghost" type="submit" value="cancel">إغلاق</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("themeBtn");
+  var themeLabel = document.getElementById("themeLabel");
+  var clockEl = document.getElementById("clock");
+  var vwEl = document.getElementById("viewportWidth");
+  var motionEl = document.getElementById("motionState");
+  var rangeEl = document.getElementById("freq");
+  var rangeOut = document.getElementById("rangeOut");
+  var rangeTag = document.getElementById("rangeTag");
+  var freqReadout = document.getElementById("freqReadout");
+  var counterEl = document.getElementById("counter");
+  var counterState = document.getElementById("counterState");
+  var projectEl = document.getElementById("project");
+  var projectHelp = document.getElementById("projectHelp");
+  var validTag = document.getElementById("validTag");
+  var toggleCount = document.getElementById("toggleCount");
+  var logEl = document.getElementById("log");
+  var clearLogBtn = document.getElementById("clearLog");
+  var dialog = document.getElementById("dialog");
+  var openDialogBtn = document.getElementById("openDialog");
+  var toastEl = document.getElementById("toast");
+  var toastBtn = document.getElementById("toastBtn");
+  var resetBtn = document.getElementById("resetAll");
+  var counterResetBtn = document.getElementById("counterReset");
+  var scope = document.getElementById("scope");
+  var ctx = scope.getContext("2d");
+
+  var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var reducedMotion = motionQuery.matches;
+
+  var state = {
+    count: 0,
+    freq: 4,
+    theme: "light",
+    toggles: { motion: !reducedMotion, contrast: false, grid: false }
+  };
+
+  var switchLabels = {
+    motion: "تشغيل الإشارة",
+    contrast: "التباين العالي",
+    grid: "شبكة القياس"
+  };
+
+  /* ---------- Event log ---------- */
+  function addLog(text) {
+    var empty = logEl.querySelector(".log-empty");
+    if (empty) { empty.remove(); }
+
+    var item = document.createElement("li");
+    item.className = "log-item";
+
+    var message = document.createElement("span");
+    message.textContent = text;
+
+    var time = document.createElement("time");
+    var now = new Date();
+    time.textContent = now.toLocaleTimeString("en-GB", { hour12: false });
+    time.dateTime = now.toISOString();
+
+    item.appendChild(message);
+    item.appendChild(time);
+    logEl.insertBefore(item, logEl.firstChild);
+
+    while (logEl.children.length > 8) {
+      logEl.removeChild(logEl.lastElementChild);
+    }
+  }
+
+  function resetLog() {
+    while (logEl.firstChild) { logEl.removeChild(logEl.firstChild); }
+    var empty = document.createElement("li");
+    empty.className = "log-empty";
+    empty.textContent = "لم تُسجَّل أي أحداث بعد. جرّب أي وحدة أعلاه.";
+    logEl.appendChild(empty);
+  }
+
+  /* ---------- Canvas signal ---------- */
+  var cssWidth = 0;
+  var cssHeight = 0;
+  var dpr = 1;
+  var phase = 0;
+  var lastFrame = 0;
+  var rafId = null;
+  var palette = { line: "#C2CCC2", accent: "#C6204A", soft: "#4C5A53" };
+
+  function readVar(name, fallback) {
+    var value = getComputedStyle(root).getPropertyValue(name).trim();
+    return value || fallback;
+  }
+
+  function refreshPalette() {
+    palette.line = readVar("--line", "#C2CCC2");
+    palette.accent = readVar("--accent", "#C6204A");
+    palette.soft = readVar("--ink-soft", "#4C5A53");
+  }
+
+  function sizeCanvas() {
+    var rect = scope.getBoundingClientRect();
+    cssWidth = Math.max(1, Math.round(rect.width));
+    cssHeight = Math.max(1, Math.round(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    scope.width = Math.round(cssWidth * dpr);
+    scope.height = Math.round(cssHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawGrid() {
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = palette.line;
+    ctx.lineWidth = 1;
+    var step = 32;
+    var x;
+    var y;
+    for (x = step; x < cssWidth; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, cssHeight);
+      ctx.stroke();
+    }
+    for (y = step; y < cssHeight; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(cssWidth, y + 0.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderSignal() {
+    if (!cssWidth || !cssHeight) { return; }
+    ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+    if (state.toggles.grid) { drawGrid(); }
+
+    var mid = cssHeight / 2;
+    var amp = cssHeight * 0.26;
+    var cycles = state.freq;
+    var step = 2;
+    var x;
+
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = palette.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, mid + 0.5);
+    ctx.lineTo(cssWidth, mid + 0.5);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.32;
+    ctx.strokeStyle = palette.soft;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (x = 0; x <= cssWidth; x += step) {
+      var sy = mid + Math.sin((x / cssWidth) * Math.PI * 2 * cycles + phase * 0.7) * amp * 0.55;
+      if (x === 0) { ctx.moveTo(x, sy); } else { ctx.lineTo(x, sy); }
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (x = 0; x <= cssWidth; x += step) {
+      var y = mid
+        + Math.sin((x / cssWidth) * Math.PI * 2 * cycles + phase) * amp
+        + Math.sin((x / cssWidth) * Math.PI * 2 * cycles * 2.7 + phase * 1.4) * amp * 0.12;
+      if (x === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function frame(now) {
+    if (!lastFrame) { lastFrame = now; }
+    var delta = Math.min(now - lastFrame, 50);
+    lastFrame = now;
+
+    if (state.toggles.motion) {
+      phase += delta * 0.0022 * (0.6 + state.freq / 8);
+    }
+
+    renderSignal();
+
+    if (state.toggles.motion && !reducedMotion) {
+      rafId = window.requestAnimationFrame(frame);
+    } else {
+      rafId = null;
+      lastFrame = 0;
+    }
+  }
+
+  function startSignal() {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    lastFrame = 0;
+    if (state.toggles.motion && !reducedMotion) {
+      rafId = window.requestAnimationFrame(frame);
+    } else {
+      renderSignal();
+    }
+  }
+
+  function onResize() {
+    sizeCanvas();
+    renderSignal();
+    updateViewportWidth();
+  }
+
+  /* ---------- Readouts ---------- */
+  function updateClock() {
+    clockEl.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false });
+  }
+
+  function updateViewportWidth() {
+    vwEl.textContent = Math.round(window.innerWidth) + " px";
+  }
+
+  function updateMotionState() {
+    if (reducedMotion) {
+      motionEl.textContent = "مخفّضة تلقائيًا";
+    } else {
+      motionEl.textContent = state.toggles.motion ? "تعمل" : "متوقفة";
+    }
+  }
+
+  /* ---------- Theme ---------- */
+  function setTheme(name, log) {
+    state.theme = name;
+    root.setAttribute("data-theme", name);
+    var isDark = name === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeLabel.textContent = isDark ? "الوضع النهاري" : "الوضع الليلي";
+    refreshPalette();
+    renderSignal();
+    if (log) {
+      addLog(isDark ? "تبديل السمة إلى الوضع الليلي." : "تبديل السمة إلى الوضع النهاري.");
+    }
+  }
+
+  /* ---------- Counter ---------- */
+  function setCount(value, log) {
+    state.count = Math.max(-99, Math.min(999, value));
+    counterEl.textContent = String(state.count);
+    if (state.count === 0) {
+      counterState.textContent = "عند الصفر";
+    } else if (state.count > 0) {
+      counterState.textContent = "موجب";
+    } else {
+      counterState.textContent = "سالب";
+    }
+    if (log) {
+      addLog("العدّاد الآن " + state.count + ".");
+    }
+  }
+
+  /* ---------- Frequency ---------- */
+  function updateFrequency(log) {
+    var value = Number(rangeEl.value);
+    state.freq = value;
+    var text = value.toFixed(1);
+    rangeOut.textContent = text;
+    freqReadout.textContent = "تردد " + text;
+    rangeTag.textContent = value <= 1 ? "منخفض" : (value >= 7 ? "مرتفع" : "متوسط");
+    renderSignal();
+    if (log) {
+      addLog("التردد صار " + text + ".");
+    }
+  }
+
+  /* ---------- Validation ---------- */
+  var wasValid = false;
+  function validateProject() {
+    var value = projectEl.value.trim();
+    var length = Array.from(value).length;
+    var isError = length > 0 && length < 3;
+    var isValid = length >= 3;
+
+    projectEl.classList.toggle("is-error", isError);
+    projectEl.classList.toggle("is-ok", isValid);
+    projectEl.setAttribute("aria-invalid", isError ? "true" : "false");
+
+    if (length === 0) {
+      projectHelp.textContent = "اكتب ثلاثة أحرف على الأقل.";
+      projectHelp.className = "help";
+      validTag.textContent = "بانتظار الإدخال";
+      validTag.className = "tag";
+    } else if (length < 3) {
+      projectHelp.textContent = length === 1 ? "أضف حرفين على الأقل." : "أضف حرفًا واحدًا.";
+      projectHelp.className = "help is-error";
+      validTag.textContent = "غير صالح";
+      validTag.className = "tag is-error";
+    } else {
+      projectHelp.textContent = "الاسم صالح. جاهز للاختبار.";
+      projectHelp.className = "help is-ok";
+      validTag.textContent = "جاهز";
+      validTag.className = "tag is-ok";
+    }
+
+    if (isValid && !wasValid) {
+      addLog("اسم المشروع صالح: «" + value + "».");
+    }
+    wasValid = isValid;
+  }
+
+  /* ---------- Switches ---------- */
+  function updateToggleCount() {
+    var count = 0;
+    Object.keys(state.toggles).forEach(function (key) {
+      if (state.toggles[key]) { count += 1; }
+    });
+    toggleCount.textContent = count + " من 3";
+  }
+
+  function applySwitch(name, on, log) {
+    state.toggles[name] = on;
+
+    var el = document.querySelector('[data-switch="' + name + '"]');
+    if (el) { el.setAttribute("aria-checked", String(on)); }
+
+    if (name === "motion") {
+      updateMotionState();
+      startSignal();
+    }
+    if (name === "contrast") {
+      root.classList.toggle("contrast", on);
+      refreshPalette();
+      renderSignal();
+    }
+    if (name === "grid") {
+      renderSignal();
+    }
+
+    updateToggleCount();
+
+    if (log) {
+      addLog("المفتاح «" + switchLabels[name] + "»: " + (on ? "تشغيل" : "إيقاف") + ".");
+    }
+  }
+
+  function syncSwitches() {
+    Object.keys(state.toggles).forEach(function (name) {
+      var el = document.querySelector('[data-switch="' + name + '"]');
+      if (el) { el.setAttribute("aria-checked", String(state.toggles[name])); }
+    });
+    updateToggleCount();
+    updateMotionState();
+    root.classList.toggle("contrast", state.toggles.contrast);
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    if (toastTimer) { window.clearTimeout(toastTimer); }
+    toastTimer = window.setTimeout(function () {
+      toastEl.classList.remove("show");
+    }, 3200);
+  }
+
+  /* ---------- Reset ---------- */
+  function resetAll(log) {
+    setCount(0, false);
+
+    rangeEl.value = "4";
+    updateFrequency(false);
+
+    projectEl.value = "";
+    projectEl.classList.remove("is-error", "is-ok");
+    projectEl.removeAttribute("aria-invalid");
+    wasValid = false;
+    projectHelp.textContent = "اكتب ثلاثة أحرف على الأقل.";
+    projectHelp.className = "help";
+    validTag.textContent = "بانتظار الإدخال";
+    validTag.className = "tag";
+
+    applySwitch("motion", !reducedMotion, false);
+    applySwitch("contrast", false, false);
+    applySwitch("grid", false, false);
+
+    setTheme("light", false);
+    updateToggleCount();
+
+    if (log) {
+      addLog("أُعيد ضبط المنضدة بالكامل.");
+    }
+  }
+
+  /* ---------- Wiring ---------- */
+  themeBtn.addEventListener("click", function () {
+    setTheme(state.theme === "dark" ? "light" : "dark", true);
+  });
+
+  document.querySelectorAll("[data-step]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setCount(state.count + Number(btn.getAttribute("data-step")), true);
+    });
+  });
+
+  counterResetBtn.addEventListener("click", function () {
+    setCount(0, true);
+  });
+
+  rangeEl.addEventListener("input", function () {
+    updateFrequency(false);
+  });
+  rangeEl.addEventListener("change", function () {
+    updateFrequency(true);
+  });
+
+  projectEl.addEventListener("input", validateProject);
+
+  document.querySelectorAll("[data-switch]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var name = btn.getAttribute("data-switch");
+      applySwitch(name, !state.toggles[name], true);
+    });
+  });
+
+  openDialogBtn.addEventListener("click", function () {
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  });
+
+  dialog.addEventListener("close", function () {
+    addLog(dialog.returnValue === "ok"
+      ? "أُغلق حوار الاختبار بالتأكيد."
+      : "أُغلق حوار الاختبار دون تأكيد.");
+  });
+
+  dialog.addEventListener("click", function (event) {
+    if (event.target === dialog) {
+      dialog.close("dismiss");
+    }
+  });
+
+  toastBtn.addEventListener("click", function () {
+    showToast("التنبيه يعمل.");
+    addLog("ظهر تنبيه.");
+  });
+
+  resetBtn.addEventListener("click", function () {
+    resetAll(true);
+    showToast("أُعيد ضبط كل الوحدات.");
+  });
+
+  clearLogBtn.addEventListener("click", function () {
+    resetLog();
+  });
+
+  window.addEventListener("resize", onResize);
+
+  /* ---------- Init ---------- */
+  if (reducedMotion) {
+    state.toggles.motion = false;
+  }
+  syncSwitches();
+  setTheme("light", false);
+  setCount(0, false);
+  updateFrequency(false);
+  sizeCanvas();
+  refreshPalette();
+  startSignal();
+  updateClock();
+  updateViewportWidth();
+  updateMotionState();
+  window.setInterval(updateClock, 1000);
+
+  motionQuery.addEventListener("change", function (event) {
+    reducedMotion = event.matches;
+    if (reducedMotion && state.toggles.motion) {
+      applySwitch("motion", false, false);
+    }
+    updateMotionState();
+    startSignal();
+  });
+})();
+</script>
+</body>
+</html>
