@@ -29,15 +29,16 @@ jobs:
           echo "npm_install_exit=$?"
           opencode --version || true
           mkdir -p work && cd work
+          OC=0
           for M in opencode/deepseek-v4.1-flash-free opencode/hy4-flash-free opencode/mimo-v2.6-flash-free; do
             echo "=== trying $M ==="
             timeout 300 opencode run --model "$M" "$TASK" > ../oc_out.txt 2> ../oc_err.txt
             EC=$?
             echo "model=$M exit=$EC"
-            if [ $EC -eq 0 ]; then echo "OC_OK=1" >> $GITHUB_ENV; echo "OC_MODEL=$M" >> $GITHUB_ENV; break; fi
+            if [ $EC -eq 0 ]; then OC=1; echo "OC_MODEL=$M" >> $GITHUB_ENV; break; fi
             head -c 300 ../oc_err.txt
           done
-          if [ -z "$OC_OK" ]; then echo "OC_OK=0" >> $GITHUB_ENV; fi
+          echo "OC_OK=$OC" >> $GITHUB_ENV
           cd ..
           echo "=== OC FILES ==="; ls -la work/ | head -20
           echo "=== OC STDOUT (head) ==="; head -c 2000 oc_out.txt
