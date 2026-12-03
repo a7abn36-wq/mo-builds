@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مِسبار — صفحة اختبار الواجهة</title>
+<meta name="description" content="صفحة اختبار ثابتة تعمل داخل المتصفح: تقيس المقاس، وتتحقق من التخزين المحلي، وترصد تفضيل الحركة، بلا خادم ولا اتصال.">
+<meta name="theme-color" content="#0B1817">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1817'/%3E%3Cpath d='M4 16h6l3-9 6 18 3-9h6' fill='none' stroke='%23E5AB55' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0B1817;
+    --surface: #112422;
+    --surface-2: #152C29;
+    --line: #28413D;
+    --line-strong: #3A5852;
+    --text: #ECF1E8;
+    --muted: #9BB3AB;
+    --faint: #7A928B;
+    --brass: #E5AB55;
+    --brass-ink: #1B1305;
+    --mint: #6BD8B6;
+    --danger: #EE7A68;
+    --grid: rgba(155, 179, 171, 0.09);
+    --signal: #E5AB55;
+    --focus: #6BD8B6;
+    --radius: 14px;
+    --font-display: "Noto Kufi Arabic", "Dubai", "Segoe UI", Tahoma, "Geeza Pro", sans-serif;
+    --font-body: "Noto Naskh Arabic", "Amiri", "Segoe UI", Tahoma, "Geeza Pro", serif;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #EEF1E8;
+    --surface: #F7F8F1;
+    --surface-2: #E6ECE2;
+    --line: #C7D2C9;
+    --line-strong: #A9B9AE;
+    --text: #14211E;
+    --muted: #4D635C;
+    --faint: #5E736C;
+    --brass: #8A5A10;
+    --brass-ink: #FFF7E8;
+    --mint: #176B57;
+    --danger: #B23A2C;
+    --grid: rgba(20, 33, 30, 0.055);
+    --signal: #8A5A10;
+    --focus: #176B57;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--brass);
+    color: var(--brass-ink);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: var(--brass);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 5vw, 48px);
+  }
+
+  .skip {
+    position: absolute;
+    inset-inline-start: 16px;
+    top: -80px;
+    z-index: 20;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--brass);
+    color: var(--brass-ink);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: top 0.2s ease;
+  }
+
+  .skip:focus {
+    top: 16px;
+  }
+
+  .site-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 18px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-glyph {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--brass);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    padding-block-end: 4px;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--faint);
+    line-height: 1.5;
+  }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .theme-btn:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+
+  .theme-btn svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+
+  .icon-moon {
+    display: none;
+  }
+
+  [data-theme="light"] .icon-sun {
+    display: none;
+  }
+
+  [data-theme="light"] .icon-moon {
+    display: inline;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 76px);
+    padding-block: clamp(52px, 9vw, 108px);
+  }
+
+  .hero-copy > * {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+    line-height: 1.28;
+    max-inline-size: 14ch;
+    text-wrap: balance;
+    animation-delay: 0.04s;
+  }
+
+  .hero-lead {
+    margin-block-start: 22px;
+    max-inline-size: 50ch;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.35vw, 1.16rem);
+    line-height: 1.95;
+    animation-delay: 0.14s;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block-start: 30px;
+    animation-delay: 0.24s;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-primary {
+    background: var(--brass);
+    border-color: var(--brass);
+    color: var(--brass-ink);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+
+  .btn-small {
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    border-radius: 8px;
+  }
+
+  .btn[disabled] {
+    opacity: 0.55;
+    cursor: progress;
+    transform: none;
+  }
+
+  .hero-note {
+    margin-block-start: 20px;
+    color: var(--faint);
+    font-size: 0.86rem;
+    animation-delay: 0.34s;
+  }
+
+  .signal {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 18px;
+    animation: fade 0.9s 0.2s both;
+  }
+
+  .signal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block-end: 14px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .signal-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+  }
+
+  .live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brass);
+    flex: none;
+  }
+
+  .live-dot.is-active {
+    animation: blink 1.1s ease-in-out infinite;
+  }
+
+  .signal-state {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .canvas-wrap {
+    height: clamp(190px, 26vw, 246px);
+    margin-block-start: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+
+  .canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .signal-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-block-start: 14px;
+    padding-block-start: 14px;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .signal-stat {
+    min-width: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .signal-stat:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .signal-stat dt {
+    font-size: 0.72rem;
+    color: var(--faint);
+    line-height: 1.6;
+  }
+
+  .signal-stat dd {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .section {
+    padding-block: clamp(52px, 8vw, 92px);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+    line-height: 1.35;
+  }
+
+  .section-head p {
+    margin-block-start: 12px;
+    max-inline-size: 58ch;
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+
+  .bench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-block-start: 36px;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: clamp(18px, 2.6vw, 30px);
+  }
+
+  .panel-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title-row h3 {
+    font-size: 1.02rem;
+  }
+
+  .summary {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .check-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+
+  .check {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: start;
+    padding-block: 15px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .check:last-child {
+    border-block-end: 0;
+  }
+
+  .check-dot {
+    width: 10px;
+    height: 10px;
+    margin-block-start: 8px;
+    border: 1.5px solid var(--faint);
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .check-title {
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .check-detail {
+    margin-block-start: 2px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .check-state {
+    align-self: center;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+
+  .check[data-state="running"] .check-dot {
+    border-color: var(--brass);
+    background: var(--brass);
+    animation: blink 0.9s ease-in-out infinite;
+  }
+
+  .check[data-state="running"] .check-state {
+    color: var(--brass);
+  }
+
+  .check[data-state="pass"] .check-dot {
+    border-color: var(--mint);
+    background: var(--mint);
+  }
+
+  .check[data-state="pass"] .check-state {
+    color: var(--mint);
+  }
+
+  .check[data-state="fail"] .check-dot {
+    border-color: var(--danger);
+    background: var(--danger);
+  }
+
+  .check[data-state="fail"] .check-state {
+    color: var(--danger);
+  }
+
+  .run-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-block-start: 22px;
+    flex-wrap: wrap;
+  }
+
+  .progress {
+    flex: 1 1 140px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    width: 0;
+    height: 100%;
+    background: var(--brass);
+    transition: width 0.25s ease;
+  }
+
+  .progress-num {
+    min-width: 4ch;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readouts {
+    margin: 14px 0 0;
+  }
+
+  .readout {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 11px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .readout:last-child {
+    border-block-end: 0;
+  }
+
+  .readout dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .readout dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .panel-note {
+    margin-block-start: 16px;
+    padding-block-start: 14px;
+    border-block-start: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 0.8rem;
+    line-height: 1.8;
+  }
+
+  .limits {
+    padding-block: clamp(44px, 6vw, 76px);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .limits-head h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+  }
+
+  .limits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 4vw, 40px);
+    margin-block-start: 30px;
+  }
+
+  .limit {
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--line-strong);
+  }
+
+  .limit h3 {
+    font-size: 1.02rem;
+  }
+
+  .limit p {
+    margin-block-start: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.85;
+  }
+
+  .site-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-block: 26px;
+    border-block-start: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 0.8rem;
+  }
+
+  .noscript {
+    margin-block-start: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes blink {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (max-width: 920px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-copy h1 {
+      max-inline-size: 18ch;
+    }
+
+    .bench-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .limits-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    body {
+      font-size: 16px;
+    }
+
+    .brand-sub {
+      display: none;
+    }
+
+    .theme-btn {
+      padding: 8px 12px;
+    }
+
+    .actions .btn {
+      flex: 1 1 100%;
+    }
+
+    .signal {
+      padding: 14px;
+    }
+
+    .signal-stat dd {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#bench">تجاوز إلى لوحة الفحص</a>
+
+<header class="site-head wrap">
+  <div class="brand">
+    <span class="brand-glyph" aria-hidden="true">م</span>
+    <div>
+      <div class="brand-name">مِسبار</div>
+      <div class="brand-sub">مختبر واجهة يعمل محليًا</div>
+    </div>
+  </div>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="بدّل المظهر إلى الفاتح">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.2"></circle>
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"></path>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.3 8.3 0 1 0 10.5 10.5Z"></path>
+    </svg>
+    المظهر
+  </button>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">اختبر الصفحة قبل أن تعرضها.</h1>
+      <p class="hero-lead">صفحة ثابتة تُشغّل فحوصًا سريعة على المتصفح: بنية المستند، والتخزين المحلي، وحجم العرض، وتفضيل الحركة. لا خادم ولا اتصال، والنتائج تظهر في مكانها.</p>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-run>شغّل الفحص</button>
+        <button class="btn btn-secondary" type="button" data-theme-toggle>بدّل المظهر</button>
+      </div>
+      <p class="hero-note">بعد التشغيل، غيّر عرض النافذة وراقب القراءة الفورية.</p>
+    </div>
+
+    <aside class="signal" aria-label="الإشارة الحيّة">
+      <div class="signal-head">
+        <span class="signal-label"><span class="live-dot" id="live-dot" aria-hidden="true"></span>الإشارة الحيّة</span>
+        <span class="signal-state" id="signal-state">بانتظار التشغيل</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="scope" aria-hidden="true"></canvas>
+      </div>
+      <dl class="signal-stats">
+        <div class="signal-stat">
+          <dt>النبضات</dt>
+          <dd id="pulse-count">0</dd>
+        </div>
+        <div class="signal-stat">
+          <dt>آخر فحص</dt>
+          <dd id="run-duration">0.00 ث</dd>
+        </div>
+        <div class="signal-stat">
+          <dt>الحركة</dt>
+          <dd id="motion-stat">قيد القراءة</dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="section wrap" id="bench" aria-labelledby="bench-title">
+    <div class="section-head">
+      <h2 id="bench-title">لوحة الفحص</h2>
+      <p>أربعة فحوصات سريعة تُنفّذ داخل متصفحك. اضغط شغّل الفحص لتحديث النتائج، أو أعد التحميل لتشغيلها من جديد.</p>
+    </div>
+
+    <noscript>
+      <p class="noscript">الفحوصات الحيّة تحتاج إلى تفعيل جافاسكربت. يمكنك قراءة الصفحة كاملة بدونه، لكن القيم أسفلها لن تتحدّث.</p>
+    </noscript>
+
+    <div class="bench-grid">
+      <div class="panel">
+        <div class="panel-title-row">
+          <h3>النتائج</h3>
+          <span class="summary" id="results-summary" role="status" aria-live="polite">لم يبدأ الفحص بعد</span>
+        </div>
+
+        <ul class="check-list" id="check-list">
+          <li class="check" data-check="structure" data-state="pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            <div>
+              <div class="check-title">بنية المستند</div>
+              <div class="check-detail" data-detail>العنوان واللغة والاتجاه.</div>
+            </div>
+            <span class="check-state" data-state-label>بانتظار</span>
+          </li>
+          <li class="check" data-check="storage" data-state="pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            <div>
+              <div class="check-title">التخزين المحلي</div>
+              <div class="check-detail" data-detail>حفظ المظهر بين الزيارات.</div>
+            </div>
+            <span class="check-state" data-state-label>بانتظار</span>
+          </li>
+          <li class="check" data-check="width" data-state="pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            <div>
+              <div class="check-title">حجم العرض</div>
+              <div class="check-detail" data-detail>قراءة المقاس الحالي.</div>
+            </div>
+            <span class="check-state" data-state-label>بانتظار</span>
+          </li>
+          <li class="check" data-check="motion" data-state="pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            <div>
+              <div class="check-title">تفضيل الحركة</div>
+              <div class="check-detail" data-detail>احترام إعدادات النظام.</div>
+            </div>
+            <span class="check-state" data-state-label>بانتظار</span>
+          </li>
+        </ul>
+
+        <div class="run-row">
+          <div class="progress" id="progress" role="progressbar" aria-label="تقدّم الفحص" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="progress-num" id="progress-num">0٪</span>
+          <button class="btn btn-secondary btn-small" type="button" data-run>شغّل</button>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="قراءة فورية">
+        <div class="panel-title-row">
+          <h3>قراءة فورية</h3>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <dl class="readouts">
+          <div class="readout">
+            <dt>المقاس</dt>
+            <dd><span dir="ltr" id="vp-size">قيد القراءة</span></dd>
+          </div>
+          <div class="readout">
+            <dt>الفئة</dt>
+            <dd id="vp-class">قيد القراءة</dd>
+          </div>
+          <div class="readout">
+            <dt>كثافة البكسل</dt>
+            <dd><span dir="ltr" id="vp-dpr">قيد القراءة</span></dd>
+          </div>
+          <div class="readout">
+            <dt>المظهر</dt>
+            <dd id="theme-name">داكن</dd>
+          </div>
+          <div class="readout">
+            <dt>الحركة</dt>
+            <dd id="motion-name">قيد القراءة</dd>
+          </div>
+          <div class="readout">
+            <dt>التوقيت المحلي</dt>
+            <dd><span dir="ltr" id="clock">قيد القراءة</span></dd>
+          </div>
+        </dl>
+        <p class="panel-note">تُقرأ هذه القيم من المتصفح مباشرة، وتتحدّث عند تغيير حجم النافذة أو تبديل المظهر.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="limits wrap" aria-labelledby="limits-title">
+    <div class="limits-head">
+      <h2 id="limits-title">حدود الصفحة</h2>
+    </div>
+    <div class="limits-grid">
+      <div class="limit">
+        <h3>بلا خادم</h3>
+        <p>افتح الملف مباشرة في أي متصفح حديث. لا حاجة إلى تثبيت أو تشغيل خدمة خلفية.</p>
+      </div>
+      <div class="limit">
+        <h3>بلا اتصال</h3>
+        <p>لا خطوط ولا صور ولا نصوص تُحمّل من الخارج. كل ما تراه مضمّن داخل الملف.</p>
+      </div>
+      <div class="limit">
+        <h3>بلا تتبّع</h3>
+        <p>لا تُرسل أي بيانات إلى أي جهة. التخزين المحلي يقتصر على تذكّر المظهر الذي تختاره.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot wrap">
+  <span>مِسبار، صفحة ثابتة للاختبار المحلي.</span>
+  <span>افتحها في أي متصفح حديث. <span id="year">2026</span></span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var body = document.body;
+  var reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function prefersReduced() {
+    return reduceQuery.matches;
+  }
+
+  function readStoredTheme() {
+    try {
+      return window.localStorage.getItem("misbar-theme");
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function storeTheme(value) {
+    try {
+      window.localStorage.setItem("misbar-theme", value);
+    } catch (error) {
+      /* storage may be blocked; the page still works without it */
+    }
+  }
+
+  var theme = readStoredTheme();
+  if (theme !== "light" && theme !== "dark") {
+    theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  var themeToggles = Array.prototype.slice.call(document.querySelectorAll("[data-theme-toggle]"));
+  var themeName = document.getElementById("theme-name");
+
+  function applyTheme(next, persist) {
+    theme = next;
+    root.setAttribute("data-theme", theme);
+    if (persist) {
+      storeTheme(theme);
+    }
+    themeToggles.forEach(function (button) {
+      button.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+      button.setAttribute("aria-label", theme === "light" ? "بدّل المظهر إلى الداكن" : "بدّل المظهر إلى الفاتح");
+    });
+    if (themeName) {
+      themeName.textContent = theme === "light" ? "فاتح" : "داكن";
+    }
+    refreshPalette();
+  }
+
+  themeToggles.forEach(function (button) {
+    button.addEventListener("click", function () {
+      applyTheme(theme === "light" ? "dark" : "light", true);
+    });
+  });
+
+  applyTheme(theme, false);
+
+  function breakpoint(width) {
+    if (width < 600) {
+      return "هاتف";
+    }
+    if (width < 900) {
+      return "لوحي";
+    }
+    if (width < 1200) {
+      return "حاسوب صغير";
+    }
+    return "شاشة واسعة";
+  }
+
+  var vpSize = document.getElementById("vp-size");
+  var vpClass = document.getElementById("vp-class");
+  var vpDpr = document.getElementById("vp-dpr");
+  var widthDetail = document.querySelector('[data-check="width"] [data-detail]');
+  var currentWidth = Math.max(0, Math.round(window.innerWidth));
+  var currentHeight = Math.max(0, Math.round(window.innerHeight));
+
+  function updateViewport() {
+    currentWidth = Math.max(0, Math.round(window.innerWidth));
+    currentHeight = Math.max(0, Math.round(window.innerHeight));
+    var label = breakpoint(currentWidth);
+    if (vpSize) {
+      vpSize.textContent = currentWidth + " × " + currentHeight;
+    }
+    if (vpClass) {
+      vpClass.textContent = label;
+    }
+    if (vpDpr) {
+      vpDpr.textContent = (window.devicePixelRatio || 1).toFixed(2) + "×";
+    }
+    if (widthDetail) {
+      widthDetail.textContent = "العرض الحالي " + currentWidth + " بكسل، والفئة " + label + ".";
+    }
+  }
+
+  var motionName = document.getElementById("motion-name");
+  var motionStat = document.getElementById("motion-stat");
+
+  function updateMotion() {
+    var reduced = prefersReduced();
+    var text = reduced ? "مخففة" : "كاملة";
+    var longText = reduced ? "الحركة المخففة مفعّلة، والرسوم تبقى ثابتة." : "حركة كاملة، والرسوم تتحرك ببطء.";
+    if (motionName) {
+      motionName.textContent = text;
+    }
+    if (motionStat) {
+      motionStat.textContent = text;
+    }
+    var motionDetail = document.querySelector('[data-check="motion"] [data-detail]');
+    if (motionDetail) {
+      motionDetail.textContent = longText;
+    }
+  }
+
+  var clock = document.getElementById("clock");
+  var timeFormat = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  });
+
+  function updateClock() {
+    if (clock) {
+      clock.textContent = timeFormat.format(new Date());
+    }
+  }
+
+  var year = document.getElementById("year");
+  if (year) {
+    year.textContent = String(new Date().getFullYear());
+  }
+
+  /* ---------- signal canvas ---------- */
+
+  var canvas = document.getElementById("scope");
+  var context = canvas ? canvas.getContext("2d") : null;
+  var palette = { grid: "#28413D", axis: "#3A5852", wave: "#E5AB55" };
+  var width = 0;
+  var height = 0;
+  var energy = 0;
+  var phase = 0;
+  var rafId = 0;
+  var lastTime = 0;
+
+  function refreshPalette() {
+    var styles = window.getComputedStyle(root);
+    palette.grid = styles.getPropertyValue("--grid").trim() || palette.grid;
+    palette.axis = styles.getPropertyValue("--line-strong").trim() || palette.axis;
+    palette.wave = styles.getPropertyValue("--signal").trim() || palette.wave;
+    if (context && prefersReduced()) {
+      drawSignal(0);
+    }
+  }
+
+  function sizeCanvas() {
+    if (!canvas || !context) {
+      return;
+    }
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = canvas.getBoundingClientRect();
+    width = Math.max(1, Math.round(rect.width));
+    height = Math.max(1, Math.round(rect.height));
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (prefersReduced()) {
+      drawSignal(0);
+    }
+  }
+
+  function drawSignal(time) {
+    if (!canvas || !context || width < 2 || height < 2) {
+      return;
+    }
+    var ctx = context;
+    ctx.clearRect(0, 0, width, height);
+
+    var step = 44;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = palette.grid;
+    ctx.beginPath();
+    var x;
+    for (x = 0.5; x < width; x += step) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    var y;
+    for (y = 0.5; y < height; y += step) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = palette.axis;
+    ctx.beginPath();
+    ctx.moveTo(0, height / 2 + 0.5);
+    ctx.lineTo(width, height / 2 + 0.5);
+    ctx.stroke();
+
+    var amp = height * 0.15 + energy * height * 0.22;
+
+    function trace(offset, alpha, weight) {
+      ctx.beginPath();
+      var px;
+      for (px = 0; px <= width; px += 2) {
+        var envelope = 0.55 + 0.45 * Math.sin((px / width) * Math.PI);
+        var value = Math.sin(px * 0.017 + time * 0.0017 + offset) *
+          Math.sin(px * 0.006 - time * 0.001 + offset * 0.5) * amp * envelope;
+        value += Math.sin(px * 0.052 + time * 0.0026 + offset) * amp * 0.1;
+        var py = height / 2 + value;
+        if (px === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = palette.wave;
+      ctx.lineWidth = weight;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    trace(0.9, 0.28, 1);
+    trace(0, 1, 2);
+
+    var dotY = height / 2 + Math.sin(width * 0.017 + time * 0.0017) *
+      Math.sin(width * 0.006 - time * 0.001) * amp * 0.55;
+    ctx.fillStyle = palette.wave;
+    ctx.beginPath();
+    ctx.arc(width - 2, dotY, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function frame(timestamp) {
+    if (!lastTime) {
+      lastTime = timestamp;
+    }
+    var delta = Math.min(48, timestamp - lastTime);
+    lastTime = timestamp;
+    energy *= Math.pow(0.985, delta / 16.67);
+    phase += delta;
+    drawSignal(phase);
+    rafId = window.requestAnimationFrame(frame);
+  }
+
+  function startAnimation() {
+    if (!canvas || !context) {
+      return;
+    }
+    if (prefersReduced()) {
+      drawSignal(0);
+      return;
+    }
+    if (!rafId) {
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(frame);
+    }
+  }
+
+  function stopAnimation() {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      stopAnimation();
+    } else {
+      startAnimation();
+    }
+  });
+
+  if (canvas && context) {
+    sizeCanvas();
+    startAnimation();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function () {
+        sizeCanvas();
+      }).observe(canvas.parentElement);
+    } else {
+      window.addEventListener("resize", sizeCanvas);
+    }
+  }
+
+  /* ---------- checks ---------- */
+
+  var checks = [
+    {
+      id: "structure",
+      run: function () {
+        var langOk = root.getAttribute("lang") === "ar";
+        var dirOk = root.getAttribute("dir") === "rtl";
+        var titleOk = document.title.trim().length > 0;
+        var ok = langOk && dirOk && titleOk;
+        return {
+          state: ok ? "pass" : "fail",
+          label: ok ? "سليم" : "خطأ",
+          detail: ok
+            ? "اللغة والاتجاه والعنوان مضبوطة."
+            : "ينقص ضبط اللغة أو الاتجاه أو العنوان."
+        };
+      }
+    },
+    {
+      id: "storage",
+      run: function () {
+        var ok = false;
+        try {
+          var key = "misbar-probe";
+          window.localStorage.setItem(key, "1");
+          window.localStorage.removeItem(key);
+          ok = true;
+        } catch (error) {
+          ok = false;
+        }
+        return {
+          state: ok ? "pass" : "fail",
+          label: ok ? "سليم" : "خطأ",
+          detail: ok
+            ? "متاح، ويُحفظ المظهر بين الزيارات."
+            : "محظور في هذا المتصفح، ولن يُحفظ المظهر."
+        };
+      }
+    },
+    {
+      id: "width",
+      run: function () {
+        updateViewport();
+        var ok = currentWidth >= 320;
+        return {
+          state: ok ? "pass" : "fail",
+          label: ok ? "سليم" : "خطأ",
+          detail: "العرض الحالي " + currentWidth + " بكسل، والفئة " + breakpoint(currentWidth) + "."
+        };
+      }
+    },
+    {
+      id: "motion",
+      run: function () {
+        updateMotion();
+        return {
+          state: "pass",
+          label: "سليم",
+          detail: prefersReduced()
+            ? "الحركة المخففة مفعّلة، والرسوم تبقى ثابتة."
+            : "حركة كاملة، والرسوم تتحرك ببطء."
+        };
+      }
+    }
+  ];
+
+  var rows = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".check"), function (row) {
+    rows[row.getAttribute("data-check")] = {
+      row: row,
+      detail: row.querySelector("[data-detail]"),
+      label: row.querySelector("[data-state-label]")
+    };
+  });
+
+  var summary = document.getElementById("results-summary");
+  var progress = document.getElementById("progress");
+  var progressFill = document.getElementById("progress-fill");
+  var progressNum = document.getElementById("progress-num");
+  var pulseCount = document.getElementById("pulse-count");
+  var runDuration = document.getElementById("run-duration");
+  var signalState = document.getElementById("signal-state");
+  var liveDot = document.getElementById("live-dot");
+  var runButtons = Array.prototype.slice.call(document.querySelectorAll("[data-run]"));
+  var pulses = 0;
+  var running = false;
+
+  function setProgress(value) {
+    if (progressFill) {
+      progressFill.style.width = value + "%";
+    }
+    if (progress) {
+      progress.setAttribute("aria-valuenow", String(value));
+    }
+    if (progressNum) {
+      progressNum.textContent = value + "٪";
+    }
+  }
+
+  function setRowState(id, state, label, detail) {
+    var entry = rows[id];
+    if (!entry) {
+      return;
+    }
+    entry.row.setAttribute("data-state", state);
+    if (entry.label) {
+      entry.label.textContent = label;
+    }
+    if (entry.detail && detail) {
+      entry.detail.textContent = detail;
+    }
+  }
+
+  function wait(ms) {
+    return new Promise(function (resolve) {
+      window.setTimeout(resolve, ms);
+    });
+  }
+
+  function runChecks() {
+    if (running) {
+      return;
+    }
+    running = true;
+    var started = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
+
+    runButtons.forEach(function (button) {
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+    });
+
+    if (summary) {
+      summary.textContent = "جارٍ الفحص…";
+    }
+    if (signalState) {
+      signalState.textContent = "قيد الفحص";
+    }
+    if (liveDot) {
+      liveDot.classList.add("is-active");
+    }
+    setProgress(0);
+
+    checks.forEach(function (check) {
+      setRowState(check.id, "pending", "بانتظار", null);
+    });
+
+    var delay = prefersReduced() ? 30 : 170;
+    var step = 0;
+
+    function next() {
+      if (step >= checks.length) {
+        finish();
+        return;
+      }
+      var check = checks[step];
+      setRowState(check.id, "running", "جارٍ", null);
+
+      wait(delay).then(function () {
+        var result = check.run();
+        setRowState(check.id, result.state, result.label, result.detail);
+        step += 1;
+        setProgress(Math.round((step / checks.length) * 100));
+        next();
+      });
+    }
+
+    function finish() {
+      var elapsed = ((window.performance && window.performance.now) ? window.performance.now() : Date.now()) - started;
+      var passed = checks.filter(function (check) {
+        var entry = rows[check.id];
+        return entry && entry.row.getAttribute("data-state") === "pass";
+      }).length;
+
+      if (summary) {
+        summary.textContent = "اكتمل الفحص: " + passed + " من " + checks.length + " سليمة.";
+      }
+      if (signalState) {
+        signalState.textContent = "مستقرة";
+      }
+      if (liveDot) {
+        liveDot.classList.remove("is-active");
+      }
+      if (runDuration) {
+        runDuration.textContent = (elapsed / 1000).toFixed(2) + " ث";
+      }
+      pulses += 1;
+      if (pulseCount) {
+        pulseCount.textContent = String(pulses);
+      }
+      energy = 1;
+      running = false;
+      runButtons.forEach(function (button) {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+      });
+    }
+
+    next();
+  }
+
+  runButtons.forEach(function (button) {
+    button.addEventListener("click", runChecks);
+  });
+
+  reduceQuery.addEventListener("change", function () {
+    updateMotion();
+    if (prefersReduced()) {
+      stopAnimation();
+      drawSignal(0);
+    } else {
+      startAnimation();
+    }
+  });
+
+  var resizeFrame = 0;
+  window.addEventListener("resize", function () {
+    if (resizeFrame) {
+      window.cancelAnimationFrame(resizeFrame);
+    }
+    resizeFrame = window.requestAnimationFrame(function () {
+      resizeFrame = 0;
+      updateViewport();
+      if (prefersReduced()) {
+        drawSignal(0);
+      }
+    });
+  });
+
+  updateViewport();
+  updateMotion();
+  updateClock();
+  window.setInterval(updateClock, 1000);
+
+  window.setTimeout(runChecks, prefersReduced() ? 60 : 700);
+})();
+</script>
+</body>
+</html>
