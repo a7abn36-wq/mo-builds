@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بطاقة اختبار — صفحة تجريبية</title>
+<meta name="description" content="صفحة تجريبية لفحص ألوان الشاشة ووضوح الخطوط واستجابة التخطيط، تعمل بالكامل داخل المتصفح.">
+<meta name="color-scheme" content="dark light">
+<style>
+  :root{
+    --bg:#0B0C10;
+    --bg-2:#111319;
+    --glow:#191C25;
+    --panel:rgba(255,255,255,.035);
+    --text:#F2EFE8;
+    --muted:#A19E96;
+    --line:rgba(242,239,232,.16);
+    --line-strong:rgba(242,239,232,.34);
+    --red:#F0563B;
+    --orange:#F08A3C;
+    --yellow:#F2C94C;
+    --green:#66C47A;
+    --cyan:#3FC9C4;
+    --blue:#5379EA;
+    --magenta:#D369AE;
+    --accent:#F2C94C;
+    --accent-soft:rgba(242,201,76,.22);
+    --font:"Noto Sans Arabic","Noto Kufi Arabic","Segoe UI","Tahoma",system-ui,sans-serif;
+    --mono:ui-monospace,"SFMono-Regular","Cascadia Mono","Consolas",monospace;
+  }
+
+  body.light{
+    --bg:#E7E6E0;
+    --bg-2:#F1F0EA;
+    --glow:#FFFFFF;
+    --panel:rgba(12,13,16,.035);
+    --text:#141519;
+    --muted:#5C5B55;
+    --line:rgba(20,21,25,.16);
+    --line-strong:rgba(20,21,25,.36);
+    --accent:#B8860B;
+    --accent-soft:rgba(184,134,11,.20);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+
+  html{scroll-behavior:smooth}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100svh;
+    padding-top:10px;
+    background:radial-gradient(130% 90% at 50% -10%,var(--glow),transparent 62%) fixed,var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .35s ease,color .35s ease;
+    overflow-x:hidden;
+  }
+
+  .channels{
+    position:fixed;
+    inset:0 0 auto 0;
+    height:10px;
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    z-index:30;
+  }
+  .channels span{background:var(--c);transition:filter .2s ease}
+  .channels span:nth-child(1){--c:var(--red)}
+  .channels span:nth-child(2){--c:var(--orange)}
+  .channels span:nth-child(3){--c:var(--yellow)}
+  .channels span:nth-child(4){--c:var(--green)}
+  .channels span:nth-child(5){--c:var(--cyan)}
+  .channels span:nth-child(6){--c:var(--blue)}
+  .channels span:nth-child(7){--c:var(--magenta)}
+
+  .dotgrid{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:radial-gradient(circle,var(--line) 1px,transparent 1px);
+    background-size:26px 26px;
+    opacity:.5;
+  }
+
+  .grid{
+    position:fixed;
+    inset:0;
+    z-index:2;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .3s ease;
+    background-image:
+      linear-gradient(to right,var(--line) 1px,transparent 1px),
+      linear-gradient(to bottom,var(--line) 1px,transparent 1px);
+    background-size:8.333333% 100%,100% 12.5%;
+  }
+  .grid .safe{
+    position:absolute;
+    inset:8%;
+    border:1px dashed var(--line-strong);
+  }
+  body.grid-on .grid{opacity:1}
+
+  .sweep{
+    position:fixed;
+    inset-inline:0;
+    top:-25%;
+    height:25%;
+    z-index:3;
+    pointer-events:none;
+    opacity:0;
+    background:linear-gradient(to bottom,transparent,var(--accent-soft),transparent);
+  }
+  body.scanning .sweep{animation:sweep 1.15s ease-in-out 2}
+  @keyframes sweep{
+    0%{top:-25%;opacity:0}
+    18%{opacity:1}
+    100%{top:105%;opacity:0}
+  }
+
+  .bar{
+    position:relative;
+    z-index:5;
+    max-width:1240px;
+    margin:0 auto;
+    padding:22px clamp(18px,4vw,48px) 6px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:700;
+    font-size:.92rem;
+  }
+  .brand .dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 12px var(--green);
+  }
+  .status{
+    margin:0;
+    font-size:.85rem;
+    color:var(--muted);
+    text-align:center;
+  }
+  .clock{
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+    font-size:.9rem;
+    color:var(--text);
+    white-space:nowrap;
+  }
+
+  main{
+    position:relative;
+    z-index:5;
+    min-height:calc(100svh - 190px);
+    max-width:1240px;
+    margin:0 auto;
+    padding:clamp(12px,3vh,32px) clamp(18px,4vw,48px) 0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(20px,3.6vh,38px);
+  }
+
+  .emblem{
+    position:relative;
+    width:min(78vw,76vmin,560px);
+    aspect-ratio:1;
+    display:grid;
+    place-items:center;
+    isolation:isolate;
+  }
+
+  .ring{
+    position:absolute;
+    border-radius:50%;
+    pointer-events:none;
+  }
+  .ring.r1{inset:0;border:1px solid var(--line-strong)}
+  .ring.r2{inset:7%;border:1px dashed var(--line)}
+  .ring.r3{inset:18%;border:1px solid var(--line)}
+  .ring.r4{inset:27%;border:1px dashed var(--line)}
+  .ring.r5{inset:40%;border:1px solid var(--line)}
+
+  .axis{position:absolute;background:var(--line);pointer-events:none}
+  .axis-x{left:-5%;right:-5%;top:50%;height:1px}
+  .axis-y{top:-5%;bottom:-5%;left:50%;width:1px}
+
+  .orbit{
+    position:absolute;
+    inset:0;
+    animation:spin 26s linear infinite;
+    pointer-events:none;
+  }
+  .orbit::after{
+    content:"";
+    position:absolute;
+    top:-4px;
+    left:50%;
+    width:8px;
+    height:8px;
+    margin-left:-4px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 16px var(--accent);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  body.scanning .ring{box-shadow:0 0 0 1px var(--accent-soft)}
+  body.scanning .orbit{animation-duration:3s}
+
+  .core{
+    position:relative;
+    z-index:2;
+    width:78%;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+  .core::before{
+    content:"";
+    position:absolute;
+    inset:-30% -14%;
+    z-index:-1;
+    background:radial-gradient(closest-side,var(--bg) 58%,transparent);
+  }
+
+  h1{
+    margin:0;
+    font-size:clamp(2.5rem,9vmin,5.4rem);
+    line-height:.98;
+    font-weight:800;
+    text-wrap:balance;
+  }
+  h1 span{display:block}
+
+  .live{
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+    font-size:clamp(1.1rem,2.6vmin,1.55rem);
+    color:var(--accent);
+    letter-spacing:.02em;
+    margin-top:-4px;
+  }
+
+  .lede{
+    margin:0;
+    max-width:32ch;
+    font-size:clamp(.92rem,1.7vmin,1.05rem);
+    line-height:1.9;
+    color:var(--muted);
+  }
+
+  .scan{
+    position:relative;
+    margin-top:8px;
+    padding:12px 32px;
+    font-family:inherit;
+    font-size:.95rem;
+    font-weight:700;
+    color:var(--text);
+    background:transparent;
+    border:1px solid var(--line-strong);
+    border-radius:2px;
+    cursor:pointer;
+    transition:background-color .25s ease,color .25s ease,border-color .25s ease;
+  }
+  .scan:hover:not(:disabled){
+    background:var(--text);
+    color:var(--bg);
+    border-color:var(--text);
+  }
+  .scan:disabled{cursor:progress;color:var(--muted);border-color:var(--line)}
+
+  body.scanning .channels span{animation:bar .5s steps(2,end) infinite alternate;animation-delay:calc(var(--i) * -.07s)}
+  @keyframes bar{
+    from{filter:brightness(.5)}
+    to{filter:brightness(1.35)}
+  }
+
+  .readouts{
+    width:100%;
+    max-width:840px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--line);
+    background:var(--panel);
+  }
+  .readout{
+    padding:14px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    border-inline-start:1px solid var(--line);
+    min-width:0;
+  }
+  .readout:first-child{border-inline-start:0}
+  .readout .label{
+    font-size:.78rem;
+    color:var(--muted);
+  }
+  .readout .value{
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+    font-size:.95rem;
+    color:var(--text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+  .toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 16px;
+    font-family:inherit;
+    font-size:.84rem;
+    color:var(--muted);
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:2px;
+    cursor:pointer;
+    transition:color .2s ease,border-color .2s ease;
+  }
+  .toggle:hover{color:var(--text);border-color:var(--line-strong)}
+  .toggle .tick{
+    width:8px;
+    height:8px;
+    background:var(--line-strong);
+    transition:background-color .2s ease,box-shadow .2s ease;
+  }
+  .toggle[aria-pressed="true"]{color:var(--text);border-color:var(--accent)}
+  .toggle[aria-pressed="true"] .tick{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .toggle .state{
+    font-family:var(--mono);
+    font-size:.72rem;
+    color:var(--muted);
+  }
+
+  :where(button,a,[tabindex]):focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+
+  footer{
+    position:relative;
+    z-index:5;
+    max-width:1240px;
+    margin:0 auto;
+    padding:22px clamp(18px,4vw,48px) 30px;
+    text-align:center;
+    font-size:.78rem;
+    color:var(--muted);
+  }
+  footer p{margin:0}
+
+  noscript{
+    display:block;
+    position:relative;
+    z-index:5;
+    max-width:840px;
+    margin:0 auto 24px;
+    padding:12px 16px;
+    border:1px solid var(--line);
+    font-size:.82rem;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  @media (max-width:640px){
+    .bar{padding-top:18px}
+    .status{display:none}
+    .readouts{grid-template-columns:repeat(2,1fr)}
+    .readout{border-inline-start:1px solid var(--line);border-top:1px solid var(--line)}
+    .readout:nth-child(-n+2){border-top:0}
+    .readout:nth-child(odd){border-inline-start:0}
+    main{min-height:calc(100svh - 170px)}
+    footer{padding-bottom:22px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+    .orbit{animation:none}
+    body.scanning .channels span{animation:none}
+    body.scanning .sweep{animation:none;opacity:0}
+  }
+</style>
+</head>
+<body>
+<div class="channels" aria-hidden="true">
+  <span style="--i:0"></span>
+  <span style="--i:1"></span>
+  <span style="--i:2"></span>
+  <span style="--i:3"></span>
+  <span style="--i:4"></span>
+  <span style="--i:5"></span>
+  <span style="--i:6"></span>
+</div>
+<div class="dotgrid" aria-hidden="true"></div>
+<div class="grid" aria-hidden="true"><div class="safe"></div></div>
+<div class="sweep" aria-hidden="true"></div>
+
+<header class="bar">
+  <div class="brand"><span class="dot" aria-hidden="true"></span><span>مختبر الشاشة</span></div>
+  <p class="status" id="status" role="status" aria-live="polite">جاهز للفحص</p>
+  <div class="clock" data-clock aria-hidden="true">الوقت الحالي</div>
+</header>
+
+<main>
+  <section class="emblem" aria-labelledby="title">
+    <span class="ring r1" aria-hidden="true"></span>
+    <span class="ring r2" aria-hidden="true"></span>
+    <span class="ring r3" aria-hidden="true"></span>
+    <span class="ring r4" aria-hidden="true"></span>
+    <span class="ring r5" aria-hidden="true"></span>
+    <span class="axis axis-x" aria-hidden="true"></span>
+    <span class="axis axis-y" aria-hidden="true"></span>
+    <div class="orbit" aria-hidden="true"></div>
+
+    <div class="core">
+      <h1 id="title"><span>بطاقة</span><span>اختبار</span></h1>
+      <div class="live" data-clock aria-hidden="true">الوقت الحالي</div>
+      <p class="lede">افحص ألوان الشاشة ووضوح الخطوط واستجابة التخطيط قبل أن تبدأ العمل. كل شيء يعمل داخل متصفحك.</p>
+      <button class="scan" id="scan" type="button">شغّل الفحص</button>
+    </div>
+  </section>
+
+  <div class="readouts" aria-label="قراءات الشاشة">
+    <div class="readout">
+      <span class="label">المقاس</span>
+      <span class="value" data-vw>يُقاس تلقائيًا</span>
+    </div>
+    <div class="readout">
+      <span class="label">كثافة البكسل</span>
+      <span class="value" data-dpr>تُقاس تلقائيًا</span>
+    </div>
+    <div class="readout">
+      <span class="label">تقليل الحركة</span>
+      <span class="value" data-motion>من إعداد النظام</span>
+    </div>
+    <div class="readout">
+      <span class="label">النمط</span>
+      <span class="value" data-theme>داكن</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="toggle" id="gridToggle" type="button" aria-pressed="false">
+      <span class="tick" aria-hidden="true"></span>
+      <span>الشبكة</span>
+      <span class="state" data-grid-state>مطفأة</span>
+    </button>
+    <button class="toggle" id="themeToggle" type="button" aria-pressed="false">
+      <span class="tick" aria-hidden="true"></span>
+      <span>تبديل النمط</span>
+    </button>
+  </div>
+</main>
+
+<noscript>الفحص البصري يعمل دون جافاسكربت، لكن القراءات الحية والساعة تحتاج إلى تفعيله.</noscript>
+
+<footer>
+  <p>صفحة تجريبية ثابتة تعمل بلا خادم ولا اتصال. صُمّمت لفحص العرض على أي شاشة.</p>
+</footer>
+
+<script>
+  (function () {
+    var body = document.body;
+    var clocks = document.querySelectorAll('[data-clock]');
+
+    function tick() {
+      var now = new Date();
+      var text = now.toLocaleTimeString('ar-SA', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      clocks.forEach(function (el) { el.textContent = text; });
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    var vwEl = document.querySelector('[data-vw]');
+    var dprEl = document.querySelector('[data-dpr]');
+    function updateViewport() {
+      vwEl.textContent = Math.round(window.innerWidth) + ' × ' + Math.round(window.innerHeight);
+      var dpr = window.devicePixelRatio || 1;
+      dprEl.textContent = dpr.toFixed(2) + '×';
+    }
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+
+    var motionEl = document.querySelector('[data-motion]');
+    var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function updateMotion() {
+      motionEl.textContent = motionQuery.matches ? 'مقلّلة' : 'مفعّلة';
+    }
+    updateMotion();
+    if (motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', updateMotion);
+    }
+
+    var gridToggle = document.getElementById('gridToggle');
+    var gridState = document.querySelector('[data-grid-state]');
+    gridToggle.addEventListener('click', function () {
+      var on = body.classList.toggle('grid-on');
+      gridToggle.setAttribute('aria-pressed', String(on));
+      gridState.textContent = on ? 'مُفعّلة' : 'مطفأة';
+    });
+
+    var themeToggle = document.getElementById('themeToggle');
+    var themeEl = document.querySelector('[data-theme]');
+    themeToggle.addEventListener('click', function () {
+      var light = body.classList.toggle('light');
+      themeToggle.setAttribute('aria-pressed', String(light));
+      themeEl.textContent = light ? 'فاتح' : 'داكن';
+    });
+
+    var scan = document.getElementById('scan');
+    var status = document.getElementById('status');
+    var resetTimer = null;
+
+    scan.addEventListener('click', function () {
+      if (body.classList.contains('scanning')) return;
+      body.classList.add('scanning');
+      scan.disabled = true;
+      scan.textContent = 'الفحص جارٍ…';
+      status.textContent = 'الفحص جارٍ…';
+      if (resetTimer) clearTimeout(resetTimer);
+
+      window.setTimeout(function () {
+        body.classList.remove('scanning');
+        scan.disabled = false;
+        scan.textContent = 'إعادة الفحص';
+        status.textContent = 'الفحص اكتمل';
+        resetTimer = window.setTimeout(function () {
+          if (!body.classList.contains('scanning')) status.textContent = 'جاهز للفحص';
+        }, 2400);
+      }, 2400);
+    });
+  })();
+</script>
+</body>
+</html>
