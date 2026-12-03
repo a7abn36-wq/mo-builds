@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="صفحة تجريبية لاختبار ومقارنة خمسة نماذج لغوية: اختيار النموذج، معاينة الإشارة، وتشغيل اختبار سريع.">
+<title>مختبر النماذج — صفحة تجريبية للاختبار</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f2427'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23d9552f'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #e9eeec;
+    --paper-2: #f5f8f6;
+    --ink: #10262a;
+    --ink-soft: #1c3a3e;
+    --teal: #136c66;
+    --orange: #d9552f;
+    --muted: #5f7473;
+    --line: #c6d2cf;
+    --line-strong: #9fb2ae;
+    --shadow: 0 18px 40px -24px rgba(16, 38, 42, 0.55);
+    --font-ar: "Noto Naskh Arabic", "Amiri", "Geeza Pro", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
+    --font-ui: "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 17px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--orange); color: var(--paper-2); }
+
+  a { color: var(--teal); text-underline-offset: 3px; }
+
+  button { font: inherit; color: inherit; }
+
+  :focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 3px;
+  }
+
+  .shell {
+    width: min(1180px, calc(100% - 2.5rem));
+    margin-inline: auto;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .brand-mark {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 0 5px rgba(217, 85, 47, 0.16);
+    flex: none;
+  }
+
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .chip {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 0.15rem 0.7rem;
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    margin-top: 1.5rem;
+    background: var(--ink);
+    color: var(--paper-2);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--orange), var(--teal) 60%, transparent);
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    padding: clamp(2.2rem, 5vw, 4.4rem) clamp(1.4rem, 4vw, 3.6rem);
+    max-width: 44rem;
+  }
+
+  .hero-trace {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 55%;
+    height: 100%;
+    opacity: 0.5;
+    color: var(--teal);
+    pointer-events: none;
+  }
+
+  .hero-trace polyline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2400;
+    stroke-dashoffset: 2400;
+    animation: draw-trace 2.4s cubic-bezier(0.33, 1, 0.68, 1) 0.25s forwards;
+  }
+
+  .hero-trace .dot { fill: var(--orange); }
+
+  @keyframes draw-trace {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-family: var(--font-ar);
+    font-weight: 700;
+    font-size: clamp(2.3rem, 6.2vw, 4.4rem);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .hero p {
+    margin: 1.2rem 0 0;
+    max-width: 34rem;
+    color: #c6d8d3;
+    font-size: clamp(1rem, 1.4vw, 1.1rem);
+    line-height: 1.9;
+  }
+
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 1.9rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    color: #9fbdb6;
+  }
+
+  .hero-facts strong {
+    color: var(--paper-2);
+    font-weight: 600;
+    margin-inline-start: 0.35rem;
+  }
+
+  /* ---------- bench ---------- */
+  .bench {
+    padding: clamp(2.6rem, 6vw, 4.6rem) 0 clamp(3rem, 6vw, 5rem);
+  }
+
+  .bench-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.9rem;
+  }
+
+  .bench-head h2 {
+    margin: 0;
+    font-family: var(--font-ar);
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .bench-head p {
+    margin: 0;
+    max-width: 30rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .noscript {
+    margin: 0 0 1.5rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--orange);
+    border-radius: 3px;
+    background: rgba(217, 85, 47, 0.07);
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .bench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(1.2rem, 3vw, 2.4rem);
+    align-items: start;
+  }
+
+  /* ---------- model list ---------- */
+  .model-list {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .model-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    padding: 1.05rem 0.7rem 1.05rem 0.35rem;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    text-align: right;
+    cursor: pointer;
+    transition: background-color 160ms ease, padding-inline-start 160ms ease;
+  }
+
+  .model-row:hover { background: rgba(19, 108, 102, 0.07); }
+
+  .model-row[aria-pressed="true"] {
+    background: var(--paper-2);
+    box-shadow: inset 3px 0 0 var(--orange);
+    padding-inline-start: 1.05rem;
+  }
+
+  .model-id {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    direction: ltr;
+    text-align: right;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .model-row[aria-pressed="true"] .model-id { color: var(--teal); }
+
+  .model-note {
+    grid-column: 1;
+    font-size: 0.86rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .model-latency {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+    direction: ltr;
+  }
+
+  .model-row[aria-pressed="true"] .model-latency { color: var(--orange); }
+
+  /* ---------- detail panel ---------- */
+  .panel {
+    position: sticky;
+    top: 1.2rem;
+    background: var(--paper-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: clamp(1.3rem, 3vw, 2rem);
+    box-shadow: var(--shadow);
+  }
+
+  .panel-top {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .panel-label {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .panel-id {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+    font-weight: 700;
+    direction: ltr;
+    text-align: right;
+    line-height: 1.35;
+    color: var(--teal);
+    overflow-wrap: anywhere;
+  }
+
+  .copy-btn {
+    flex: none;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    border-radius: 3px;
+    padding: 0.32rem 0.7rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+
+  .copy-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  .panel-desc {
+    margin: 1rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--ink-soft);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin: 1.5rem 0 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stat {
+    padding: 0.8rem 0.7rem;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .stat:first-child { border-inline-start: 0; padding-inline-start: 0; }
+
+  .stat dt {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .stat dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    direction: ltr;
+    text-align: right;
+    color: var(--ink);
+  }
+
+  .trace-box {
+    margin-top: 1.4rem;
+    padding: 0.9rem 0.9rem 0.65rem;
+    background: var(--ink);
+    border-radius: 3px;
+  }
+
+  .trace-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
+    font-size: 0.74rem;
+    color: #93b0aa;
+  }
+
+  .trace-head span:last-child {
+    font-family: var(--font-mono);
+    direction: ltr;
+  }
+
+  .trace {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 58px;
+  }
+
+  .trace i {
+    flex: 1;
+    min-width: 2px;
+    border-radius: 1px;
+    background: #2c5a58;
+    transition: height 420ms cubic-bezier(0.33, 1, 0.68, 1), background-color 420ms ease;
+  }
+
+  .trace i.hot { background: var(--orange); }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 1.1rem;
+    margin-top: 1.4rem;
+  }
+
+  .run-btn {
+    border: 0;
+    border-radius: 3px;
+    background: var(--orange);
+    color: #fff6f1;
+    padding: 0.65rem 1.4rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 140ms ease, transform 140ms ease;
+  }
+
+  .run-btn:hover { background: #c44926; }
+  .run-btn:active { transform: translateY(1px); }
+
+  .run-btn:disabled {
+    cursor: progress;
+    background: var(--line-strong);
+    color: var(--ink-soft);
+  }
+
+  .status {
+    min-height: 1.6em;
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .status.is-running { color: var(--teal); }
+  .status.is-done { color: var(--teal); font-weight: 600; }
+  .status.is-error { color: var(--orange); }
+
+  /* ---------- footer ---------- */
+  .footer {
+    border-top: 1px solid var(--line-strong);
+    padding: 1.5rem 0 2.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+
+  .footer p { margin: 0; }
+
+  .footer .fine {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    direction: ltr;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 860px) {
+    .bench-grid { grid-template-columns: 1fr; }
+    .panel { position: static; }
+    .hero-trace { width: 85%; opacity: 0.32; }
+  }
+
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .shell { width: calc(100% - 1.6rem); }
+    .topbar-meta .clock { display: none; }
+    .hero-facts { gap: 0.35rem 1.4rem; font-size: 0.84rem; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(3) {
+      grid-column: 1 / -1;
+      border-inline-start: 0;
+      border-top: 1px solid var(--line);
+      padding-inline-start: 0;
+    }
+    .footer { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero-trace polyline {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    .trace i, .model-row, .run-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="shell topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span>مختبر النماذج</span>
+  </div>
+  <div class="topbar-meta">
+    <span class="clock" id="clock" aria-hidden="true">--:--</span>
+    <span class="chip">صفحة تجريبية</span>
+  </div>
+</header>
+
+<main>
+  <section class="shell">
+    <div class="hero">
+      <svg class="hero-trace" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <polyline points="0,240 40,238 62,210 84,252 108,120 132,236 158,232 180,250 204,226 228,120 252,238 278,234 300,80 324,244 348,230 372,246 396,228 420,110 444,240 470,236 494,248 518,224 542,180 566,242 600,238"></polyline>
+        <circle class="dot" cx="300" cy="80" r="4"></circle>
+      </svg>
+      <div class="hero-inner">
+        <h1>صفحة تجريبية للاختبار ومقارنة النماذج</h1>
+        <p>
+          اختر نموذجًا من القائمة، راقب إشارته، ثم شغّل اختبارًا سريعًا. كل شيء هنا يعمل داخل
+          المتصفح: لا خادم، ولا مفاتيح، ولا اتصال خارجي. النتائج المحاكاة موجودة لتجربة التفاعل
+          وقياس سرعة الاستجابة المتوقعة فقط.
+        </p>
+        <ul class="hero-facts">
+          <li>النماذج المتاحة <strong>5</strong></li>
+          <li>زمن الاستجابة <strong>0.4–1.2 ث</strong></li>
+          <li>الوضع <strong>مباشر</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="shell bench" aria-labelledby="bench-title">
+    <div class="bench-head">
+      <h2 id="bench-title">اختر نموذجًا للاختبار</h2>
+      <p>
+        لكل نموذج بصمة إشارة مختلفة. التحديد يغيّر لوحة المعاينة في الجهة المقابلة، والاختبار
+        يعيد زمن استجابة تقديريًا مع نتيجة مختصرة.
+      </p>
+    </div>
+
+    <noscript>
+      <p class="noscript">قائمة النماذج التفاعلية تحتاج إلى تفعيل JavaScript. يمكنك قراءة وصف النموذج الافتراضي أدناه.</p>
+    </noscript>
+
+    <div class="bench-grid">
+      <div id="model-list" class="model-list" role="group" aria-label="قائمة النماذج"></div>
+
+      <article class="panel" aria-live="polite">
+        <div class="panel-top">
+          <div>
+            <p class="panel-label">النموذج المحدد</p>
+            <p class="panel-id" id="panel-id">deepseek-v4.1-flash-free</p>
+          </div>
+          <button type="button" class="copy-btn" id="copy-btn">انسخ المعرّف</button>
+        </div>
+
+        <p class="panel-desc" id="panel-desc">نموذج عام خفيف يركّز على زمن استجابة منخفض. في هذه الصفحة التجريبية تظهر إشارته متوسطة التردد مع نبضة حادة قرب المنتصف.</p>
+
+        <dl class="stats">
+          <div class="stat">
+            <dt>الاستجابة</dt>
+            <dd id="stat-latency">0.7s</dd>
+          </div>
+          <div class="stat">
+            <dt>السياق</dt>
+            <dd id="stat-context">128k</dd>
+          </div>
+          <div class="stat">
+            <dt>البصمة</dt>
+            <dd id="stat-shape">W-04</dd>
+          </div>
+        </dl>
+
+        <div class="trace-box">
+          <div class="trace-head">
+            <span>إشارة المعاينة</span>
+            <span id="trace-code">TRACE 04</span>
+          </div>
+          <div class="trace" id="trace" aria-hidden="true"></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="run-btn" id="run-btn">شغّل الاختبار</button>
+          <p class="status" id="status" role="status">جاهز للاختبار.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="shell footer">
+  <p>مختبر النماذج — صفحة تجريبية ثابتة للاختبار السريع.</p>
+  <p class="fine">static &middot; no server &middot; no keys</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var MODELS = [
+    {
+      id: "deepseek-v4.1-flash-free",
+      note: "سريع في الردود القصيرة، مناسب للاختبارات المتكررة.",
+      desc: "نموذج عام خفيف يركّز على زمن استجابة منخفض. في هذه الصفحة التجريبية تظهر إشارته متوسطة التردد مع نبضة حادة قرب المنتصف.",
+      latency: "0.7s",
+      context: "128k",
+      shape: "W-04",
+      seed: 17,
+      ms: 720
+    },
+    {
+      id: "beam-free",
+      note: "نموذج موجّه، يفضّل الإجابات المنظمة.",
+      desc: "يبني إجاباته على مسار واحد واضح، لذلك تبدو إشارته منتظمة وقليلة التقلب. الاختبار يقيس ثباته لا جودة محتواه.",
+      latency: "0.9s",
+      context: "64k",
+      shape: "W-11",
+      seed: 41,
+      ms: 910
+    },
+    {
+      id: "flint-40b-free",
+      note: "الأكبر حجمًا في القائمة، استجابة أبطأ وأثقل.",
+      desc: "نموذج بـ40 مليار معامل تقريبًا، يمنح إشارة كثيفة عالية السعة. زمن الاستجابة التقديري هو الأعلى بين النماذج الخمسة.",
+      latency: "1.2s",
+      context: "96k",
+      shape: "W-40",
+      seed: 73,
+      ms: 1240
+    },
+    {
+      id: "glm-5.3-flash-free",
+      note: "توازن بين السرعة وطول السياق.",
+      desc: "إشارته متوسطة مع تموجات منتشرة، ما يجعله الخيار الافتراضي عند الحاجة إلى سياق طويل دون التضحية بزمن الاستجابة.",
+      latency: "0.8s",
+      context: "200k",
+      shape: "W-53",
+      seed: 29,
+      ms: 830
+    },
+    {
+      id: "hy4-flash-free",
+      note: "الأخف في القائمة، مناسب للمسودات السريعة.",
+      desc: "نموذج خفيف بإشارة قصيرة ومتكررة. عند تشغيل الاختبار يعيد نتيجة سريعة، لكنه لا يصلح للمهام التي تحتاج سياقًا واسعًا.",
+      latency: "0.4s",
+      context: "32k",
+      shape: "W-04",
+      seed: 53,
+      ms: 460
+    }
+  ];
+
+  var listEl = document.getElementById("model-list");
+  var panelId = document.getElementById("panel-id");
+  var panelDesc = document.getElementById("panel-desc");
+  var statLatency = document.getElementById("stat-latency");
+  var statContext = document.getElementById("stat-context");
+  var statShape = document.getElementById("stat-shape");
+  var traceEl = document.getElementById("trace");
+  var traceCode = document.getElementById("trace-code");
+  var runBtn = document.getElementById("run-btn");
+  var statusEl = document.getElementById("status");
+  var copyBtn = document.getElementById("copy-btn");
+  var clockEl = document.getElementById("clock");
+
+  var selected = MODELS[0];
+  var rows = [];
+  var runTimer = null;
+
+  function seededHeights(seed, count) {
+    var values = [];
+    var s = seed;
+    for (var i = 0; i < count; i++) {
+      s = (s * 9301 + 49297) % 233280;
+      var r = s / 233280;
+      var wave = Math.sin((i / count) * Math.PI * 4 + seed) * 0.5 + 0.5;
+      values.push(0.18 + r * 0.55 + wave * 0.27);
+    }
+    return values;
+  }
+
+  function buildRows() {
+    MODELS.forEach(function (model, index) {
+      var row = document.createElement("button");
+      row.type = "button";
+      row.className = "model-row";
+      row.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+      row.innerHTML =
+        '<span class="model-id"></span>' +
+        '<span class="model-note"></span>' +
+        '<span class="model-latency"></span>';
+      row.querySelector(".model-id").textContent = model.id;
+      row.querySelector(".model-note").textContent = model.note;
+      row.querySelector(".model-latency").textContent = model.latency;
+      row.addEventListener("click", function () {
+        selectModel(model, row);
+      });
+      listEl.appendChild(row);
+      rows.push(row);
+    });
+  }
+
+  function drawTrace(model) {
+    traceEl.textContent = "";
+    var heights = seededHeights(model.seed, 48);
+    var peak = 0;
+    heights.forEach(function (h, i) {
+      if (h > heights[peak]) { peak = i; }
+    });
+    heights.forEach(function (h, i) {
+      var bar = document.createElement("i");
+      bar.style.height = Math.round(h * 100) + "%";
+      if (i === peak) { bar.className = "hot"; }
+      traceEl.appendChild(bar);
+    });
+    traceCode.textContent = "TRACE " + model.shape.slice(-2) + " · " + heights.length + " BARS";
+  }
+
+  function resetStatus(text) {
+    if (runTimer) {
+      clearTimeout(runTimer);
+      runTimer = null;
+    }
+    runBtn.disabled = false;
+    runBtn.textContent = "شغّل الاختبار";
+    statusEl.className = "status";
+    statusEl.textContent = text || "جاهز للاختبار.";
+  }
+
+  function selectModel(model, row) {
+    selected = model;
+    rows.forEach(function (r) {
+      r.setAttribute("aria-pressed", r === row ? "true" : "false");
+    });
+    panelId.textContent = model.id;
+    panelDesc.textContent = model.desc;
+    statLatency.textContent = model.latency;
+    statContext.textContent = model.context;
+    statShape.textContent = model.shape;
+    drawTrace(model);
+    resetStatus("جاهز لاختبار " + model.id + ".");
+  }
+
+  function runTest() {
+    if (runBtn.disabled) { return; }
+    runBtn.disabled = true;
+    runBtn.textContent = "جارٍ الاختبار…";
+    statusEl.className = "status is-running";
+    statusEl.textContent = "تُحاكى الاستجابة الآن، انتظر لحظة.";
+
+    runTimer = setTimeout(function () {
+      runTimer = null;
+      runBtn.disabled = false;
+      runBtn.textContent = "أعد الاختبار";
+      statusEl.className = "status is-done";
+      statusEl.textContent =
+        "اكتمل الاختبار: استجابة سليمة في " + (selected.ms / 1000).toFixed(2) + " ثانية.";
+    }, selected.ms);
+  }
+
+  function copyId() {
+    var text = selected.id;
+    function done(ok) {
+      copyBtn.textContent = ok ? "تم النسخ" : "تعذّر النسخ";
+      setTimeout(function () { copyBtn.textContent = "انسخ المعرّف"; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      return;
+    }
+    var field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(field);
+    done(ok);
+  }
+
+  function tickClock() {
+    var now = new Date();
+    clockEl.textContent =
+      String(now.getHours()).padStart(2, "0") + ":" +
+      String(now.getMinutes()).padStart(2, "0");
+  }
+
+  buildRows();
+  selectModel(MODELS[0], rows[0]);
+  runBtn.addEventListener("click", runTest);
+  copyBtn.addEventListener("click", copyId);
+  tickClock();
+  setInterval(tickClock, 30000);
+})();
+</script>
+</body>
+</html>
